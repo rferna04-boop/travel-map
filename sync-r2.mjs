@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Syncs all album folders and image filenames from the Cloudflare R2 bucket
- * (`travel-map-photos`) into the `tripRegistry` block inside `index.html`.
+ * Syncs all album folders, image filenames, and per-album soundtracks from the
+ * Cloudflare R2 bucket (`travel-map-photos`) into `index.html`.
  *
  * Usage:
  *   node sync-r2.mjs
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const BUCKET_NAME = "travel-map-photos";
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|gif|avif)$/i;
+const AUDIO_EXTENSIONS = /\.(mp3|m4a|ogg|wav|aac)$/i;
 const START_MARKER = "// <TRIP_REGISTRY_START>";
 const END_MARKER = "// <TRIP_REGISTRY_END>";
 
@@ -67,12 +68,20 @@ function listAllBucketObjects(cfBin) {
   return allObjects;
 }
 
+function indentBlock(prefix, obj) {
+  return JSON.stringify(obj, null, 2)
+    .split("\n")
+    .map((line, i) => (i === 0 ? `    ${prefix}${line}` : `    ${line}`))
+    .join("\n");
+}
+
 function main() {
   const cfBin = resolveCfBin();
-  console.log(`Fetching albums from R2 bucket "${BUCKET_NAME}"...`);
+  console.log(`Fetching albums and soundtracks from R2 bucket "${BUCKET_NAME}"...`);
 
   const objects = listAllBucketObjects(cfBin);
   const folders = new Map();
+  const audioByFolder = new Map();
 
   for (const obj of objects) {
     const key = obj.key;
@@ -82,20 +91,30 @@ function main() {
     const folder = key.slice(0, slashIndex);
     const fileName = key.slice(slashIndex + 1);
 
-    if (!fileName || fileName.includes("/") || !IMAGE_EXTENSIONS.test(fileName)) {
-      continue;
-    }
+    if (!fileName || fileName.includes("/")) continue;
 
-    if (!folders.has(folder)) {
-      folders.set(folder, []);
+    if (IMAGE_EXTENSIONS.test(fileName)) {
+      if (!folders.has(folder)) folders.set(folder, []);
+      folders.get(folder).push(fileName);
+    } else if (AUDIO_EXTENSIONS.test(fileName)) {
+      if (!audioByFolder.has(folder)) audioByFolder.set(folder, []);
+      audioByFolder.get(folder).push(fileName);
     }
-    folders.get(folder).push(fileName);
   }
 
   const registry = {};
+  const tripAudio = {};
   const sortedFolderNames = Array.from(folders.keys()).sort(naturalCompare);
+
   for (const folder of sortedFolderNames) {
     registry[folder] = folders.get(folder).sort(naturalCompare);
+
+    const tracks = (audioByFolder.get(folder) || []).sort(naturalCompare);
+    if (tracks.length > 0) {
+      // Prefer a file named soundtrack.* if present, otherwise first track
+      const preferred = tracks.find((t) => /^soundtrack\./i.test(t)) || tracks[0];
+      tripAudio[folder] = preferred;
+    }
   }
 
   const html = readFileSync(indexPath, "utf8");
@@ -108,23 +127,24 @@ function main() {
     );
   }
 
-  const formattedJson = JSON.stringify(registry, null, 2)
-    .split("\n")
-    .map((line, i) => (i === 0 ? `    const tripRegistry = ${line}` : `    ${line}`))
-    .join("\n");
+  const generatedBlock = [
+    indentBlock("const tripRegistry = ", registry) + ";",
+    indentBlock("const tripAudio = ", tripAudio) + ";",
+  ].join("\n\n");
 
   const updatedHtml =
     html.slice(0, startIdx + START_MARKER.length) +
     "\n" +
-    formattedJson +
-    ";\n    " +
+    generatedBlock +
+    "\n    " +
     html.slice(endIdx);
 
   writeFileSync(indexPath, updatedHtml, "utf8");
 
   console.log("Updated index.html with R2 albums:");
   for (const [album, files] of Object.entries(registry)) {
-    console.log(`  - ${album}: ${files.length} photos`);
+    const audioNote = tripAudio[album] ? ` | soundtrack: ${tripAudio[album]}` : " | soundtrack: default";
+    console.log(`  - ${album}: ${files.length} photos${audioNote}`);
   }
 }
 

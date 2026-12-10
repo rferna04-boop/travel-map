@@ -194,8 +194,8 @@
     </div>
   </dialog>
 
-  <!-- HTML5 Background Audio -->
-  <audio id="soundtrack-audio" src="soundtrack.mp3" preload="auto" loop></audio>
+  <!-- HTML5 Background Audio (src set dynamically per trip) -->
+  <audio id="soundtrack-audio" preload="auto" loop></audio>
 
   <!-- Application Logic -->
   <script>
@@ -464,6 +464,10 @@
         "IMG_0341.jpg"
       ]
     };
+
+    const tripAudio = {
+      "Morocco": "soundtrack.m4a"
+    };
     // <TRIP_REGISTRY_END>
 
     // Robust dynamic trip routing from ?trip= URL parameter
@@ -701,12 +705,27 @@
     });
 
     // -------------------------------------------------------------
-    // Soundtrack Audio Controller (soundtrack.mp3 + Autoplay)
+    // Soundtrack Audio Controller (Per-Trip R2 Audio + Fallback)
     // -------------------------------------------------------------
+    const DEFAULT_SOUNDTRACK = "soundtrack.mp3";
     const soundtrackAudio = document.getElementById('soundtrack-audio');
     const soundtrackBtn = document.getElementById('soundtrack-btn');
     const soundtrackLabel = document.getElementById('soundtrack-label');
     const soundtrackBars = document.querySelectorAll('#soundtrack-bars span');
+
+    // Resolve soundtrack: tripMeta override -> tripAudio from R2 -> default soundtrack.mp3
+    const resolvedSoundtrackUrl = currentMeta.audio
+      ? currentMeta.audio
+      : (typeof tripAudio !== 'undefined' && tripAudio[tripSlug])
+        ? `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(tripAudio[tripSlug])}`
+        : DEFAULT_SOUNDTRACK;
+
+    soundtrackAudio.src = resolvedSoundtrackUrl;
+    soundtrackAudio.addEventListener('error', () => {
+      if (!soundtrackAudio.src.endsWith(DEFAULT_SOUNDTRACK)) {
+        soundtrackAudio.src = DEFAULT_SOUNDTRACK;
+      }
+    });
 
     function updateAudioUI(isPlaying) {
       if (isPlaying) {
