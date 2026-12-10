@@ -55,36 +55,70 @@
     .eq-bar-active:nth-child(2) { animation-delay: 0.2s; }
     .eq-bar-active:nth-child(3) { animation-delay: 0.4s; }
 
-    /* Cinematic Slideshow Transitions (compositor-only, opt-in via prefers-reduced-motion) */
-    @keyframes fxKenBurnsIn {
-      0% { opacity: 0; transform: scale(1.0); }
-      18% { opacity: 1; }
-      100% { opacity: 1; transform: scale(1.075); }
+    /* Single-Photo & Multi-Photo Slideshow Transitions (compositor-only, reduced-motion safe) */
+    @keyframes fxReducedFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
-    @keyframes fxKenBurnsOut {
-      0% { opacity: 0; transform: scale(1.09); }
-      18% { opacity: 1; }
+    @keyframes fxZoomIn {
+      0% { opacity: 0; transform: scale(1.0); }
+      16% { opacity: 1; }
+      100% { opacity: 1; transform: scale(1.13); }
+    }
+    @keyframes fxZoomOut {
+      0% { opacity: 0; transform: scale(1.16); }
+      16% { opacity: 1; }
       100% { opacity: 1; transform: scale(1.0); }
     }
-    @keyframes fxDriftLeft {
-      0% { opacity: 0; transform: translate3d(3.5%, 0, 0) scale(1.06); }
-      18% { opacity: 1; }
-      100% { opacity: 1; transform: translate3d(-2.5%, 0, 0) scale(1.06); }
+    @keyframes fxSlideLeft {
+      0% { opacity: 0; transform: translate3d(14%, 0, 0) scale(1.05); }
+      18% { opacity: 1; transform: translate3d(2%, 0, 0) scale(1.06); }
+      100% { opacity: 1; transform: translate3d(-3%, 0, 0) scale(1.08); }
     }
-    @keyframes fxDriftRight {
-      0% { opacity: 0; transform: translate3d(-3.5%, 0, 0) scale(1.06); }
-      18% { opacity: 1; }
-      100% { opacity: 1; transform: translate3d(2.5%, 0, 0) scale(1.06); }
+    @keyframes fxWipeRight {
+      0% { opacity: 0.25; clip-path: inset(0 100% 0 0 round 6px); transform: scale(1.03); }
+      22% { opacity: 1; clip-path: inset(0 0 0 0 round 6px); }
+      100% { opacity: 1; clip-path: inset(0 0 0 0 round 6px); transform: scale(1.08); }
     }
-    @keyframes fxCurtainReveal {
-      0% { opacity: 0.15; clip-path: inset(0 100% 0 0 round 4px); transform: scale(1.03); }
-      24% { opacity: 1; clip-path: inset(0 0 0 0 round 4px); }
-      100% { opacity: 1; clip-path: inset(0 0 0 0 round 4px); transform: scale(1.06); }
+    @keyframes fxIrisCircle {
+      0% { opacity: 0; clip-path: circle(8% at 50% 50%); transform: scale(0.95); }
+      24% { opacity: 1; clip-path: circle(85% at 50% 50%); transform: scale(1.01); }
+      100% { opacity: 1; clip-path: circle(85% at 50% 50%); transform: scale(1.07); }
     }
-    @keyframes fxIrisReveal {
-      0% { opacity: 0; clip-path: inset(12% 12% 12% 12% round 18px); transform: scale(0.95); }
-      22% { opacity: 1; clip-path: inset(0% 0% 0% 0% round 4px); transform: scale(1.0); }
-      100% { opacity: 1; clip-path: inset(0% 0% 0% 0% round 4px); transform: scale(1.045); }
+    @keyframes fxDiptychLeft {
+      0% { opacity: 0; transform: translate3d(-10%, -4%, 0) scale(1.06); }
+      20% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.09); }
+    }
+    @keyframes fxDiptychRight {
+      0% { opacity: 0; transform: translate3d(10%, 4%, 0) scale(1.09); }
+      20% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.07); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.01); }
+    }
+    @keyframes fxCarouselLeft {
+      0% { opacity: 0; transform: translate3d(-18%, 0, -120px) rotateY(28deg) scale(0.8); }
+      22% { opacity: 0.85; transform: translate3d(0, 0, -40px) rotateY(18deg) scale(0.88); }
+      100% { opacity: 0.9; transform: translate3d(-3%, 0, -30px) rotateY(14deg) scale(0.9); }
+    }
+    @keyframes fxCarouselCenter {
+      0% { opacity: 0; transform: translate3d(12%, 0, -60px) rotateY(-12deg) scale(0.92); }
+      20% { opacity: 1; transform: translate3d(0, 0, 30px) rotateY(0deg) scale(1.02); }
+      100% { opacity: 1; transform: translate3d(0, 0, 50px) rotateY(0deg) scale(1.07); }
+    }
+    @keyframes fxCarouselRight {
+      0% { opacity: 0; transform: translate3d(22%, 0, -120px) rotateY(-28deg) scale(0.8); }
+      24% { opacity: 0.85; transform: translate3d(0, 0, -40px) rotateY(-18deg) scale(0.88); }
+      100% { opacity: 0.9; transform: translate3d(3%, 0, -30px) rotateY(-14deg) scale(0.9); }
+    }
+    @keyframes fxTriptychPop {
+      0% { opacity: 0; transform: translate3d(0, 8%, 0) scale(0.94); }
+      22% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.06); }
+    }
+    @keyframes fxCascadeCard {
+      0% { opacity: 0; transform: translate3d(16%, 10%, 0) rotate(var(--tilt-start, 0deg)) scale(0.88); }
+      24% { opacity: 1; transform: translate3d(0, 0, 0) rotate(var(--tilt-end, 0deg)) scale(1.0); }
+      100% { opacity: 1; transform: translate3d(-1.5%, -1.5%, 0) rotate(var(--tilt-end, 0deg)) scale(1.04); }
     }
     @keyframes fxManualNext {
       0% { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.99); }
@@ -95,35 +129,79 @@
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
-    .lb-img-base {
+    .scene-tile-img {
       will-change: transform, opacity, clip-path;
       opacity: 1;
     }
-    .lb-img-hidden {
-      opacity: 0;
-      animation: none !important;
+
+    /* Reduced-motion gentle fallback (no spatial movement, always finishes opaque) */
+    @media (prefers-reduced-motion: reduce) {
+      .fx-zoom-in, .fx-zoom-out, .fx-slide-left, .fx-wipe-right, .fx-iris-circle,
+      .fx-diptych-left, .fx-diptych-right, .fx-carousel-left, .fx-carousel-center,
+      .fx-carousel-right, .fx-triptych-pop, .fx-cascade-card,
+      .fx-manual-next, .fx-manual-prev {
+        animation: fxReducedFade 350ms ease forwards;
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .fx-ken-burns-in { animation: fxKenBurnsIn 5.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .fx-ken-burns-out { animation: fxKenBurnsOut 5.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .fx-drift-left { animation: fxDriftLeft 5.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-      .fx-drift-right { animation: fxDriftRight 5.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-      .fx-curtain-reveal { animation: fxCurtainReveal 5.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .fx-iris-reveal { animation: fxIrisReveal 5.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .fx-manual-next { animation: fxManualNext 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      .fx-manual-prev { animation: fxManualPrev 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-zoom-in { animation: fxZoomIn 5.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-zoom-out { animation: fxZoomOut 5.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-slide-left { animation: fxSlideLeft 5.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-wipe-right { animation: fxWipeRight 5.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-iris-circle { animation: fxIrisCircle 5.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-diptych-left { animation: fxDiptychLeft 6.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-diptych-right { animation: fxDiptychRight 6.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-carousel-left { animation: fxCarouselLeft 6.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-carousel-center { animation: fxCarouselCenter 6.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-carousel-right { animation: fxCarouselRight 6.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-triptych-pop { animation: fxTriptychPop 6.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .fx-cascade-card { animation: fxCascadeCard 6.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .fx-manual-next { animation: fxManualNext 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .fx-manual-prev { animation: fxManualPrev 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     }
 
-    /* Cinema mode auto-hide chrome during fullscreen slideshow */
-    .lb-chrome {
-      transition: opacity 400ms ease;
+    .scene-carousel-stage {
+      perspective: 1400px;
+      transform-style: preserve-3d;
     }
-    dialog.cinema-idle .lb-chrome {
+
+    /* Fullscreen Slideshow Mode: Immediately hide arrows & expand edge-to-edge */
+    .lb-chrome {
+      transition: opacity 350ms ease;
+    }
+    dialog.slideshow-playing .lb-nav-arrow {
+      display: none !important;
+    }
+    dialog.slideshow-playing #lb-shell {
+      padding: 0 !important;
+      background: #000000;
+    }
+    dialog.slideshow-playing #lb-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem 1.5rem;
+      border-bottom: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+    }
+    dialog.slideshow-playing #lb-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 3px;
+    }
+    dialog.slideshow-playing #lb-footer {
+      display: none;
+    }
+    dialog.slideshow-playing.cinema-idle .lb-chrome {
       opacity: 0;
       pointer-events: none;
     }
-    dialog.cinema-idle {
+    dialog.slideshow-playing.cinema-idle {
       cursor: none;
     }
 
@@ -203,70 +281,68 @@
   </footer>
 
   <!-- Fullscreen Lightbox Modal (<dialog closedby="any">) -->
-  <dialog id="lightbox-modal" closedby="any" class="m-0 p-0 max-w-none max-h-none w-screen h-[100dvh] bg-stone-950 border-0 outline-none text-stone-100 z-50">
-    <div class="relative w-full h-full flex flex-col justify-between p-3 sm:p-6 select-none bg-stone-950/98 backdrop-blur-xl">
+  <dialog id="lightbox-modal" closedby="any" class="m-0 p-0 max-w-none max-h-none w-screen h-[100dvh] bg-black border-0 outline-none text-stone-100 z-50">
+    <div id="lb-shell" class="relative w-full h-full flex flex-col justify-between p-3 sm:p-6 select-none bg-stone-950/98 backdrop-blur-xl">
 
       <!-- Modal Top Header -->
-      <div class="lb-chrome relative z-30 flex items-center justify-between pb-2 border-b border-stone-800">
+      <div id="lb-header" class="lb-chrome relative z-30 flex items-center justify-between pb-2 border-b border-stone-800">
         <!-- Photo Counter & Filename -->
         <div class="flex items-center space-x-3">
-          <span id="lb-counter" class="text-xs font-mono tracking-wider px-2.5 py-1 rounded-md bg-stone-900 border border-stone-800 text-amber-300">
+          <span id="lb-counter" class="text-xs font-mono tracking-wider px-2.5 py-1 rounded-md bg-stone-900/90 border border-stone-800 text-amber-300">
             01 / 81
           </span>
-          <span id="lb-filename" class="text-xs font-mono text-stone-400 truncate max-w-[140px] sm:max-w-xs">
+          <span id="lb-filename" class="text-xs font-mono text-stone-300 truncate max-w-[140px] sm:max-w-xs">
             1-DSCF1928.jpg
           </span>
         </div>
 
         <!-- Slideshow Controls, Fullscreen & Close Button -->
         <div class="flex items-center space-x-2">
-          <button id="lb-slideshow-toggle" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-stone-900 hover:bg-stone-800 border border-stone-800 text-xs font-medium uppercase tracking-wider text-stone-300 hover:text-white transition">
+          <button id="lb-slideshow-toggle" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-xs font-medium uppercase tracking-wider text-stone-200 hover:text-white transition">
             <svg id="lb-slideshow-icon" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <span id="lb-slideshow-label" class="hidden sm:inline">Slideshow</span>
           </button>
 
-          <button id="lb-fullscreen-btn" class="p-2 rounded-full bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-400 hover:text-white transition" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+          <button id="lb-fullscreen-btn" class="p-2 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-white transition" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
             <svg id="lb-fullscreen-icon" class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
           </button>
 
-          <button id="lb-close-btn" class="p-2 rounded-full bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-400 hover:text-white transition" title="Close (Esc)" aria-label="Close">
+          <button id="lb-close-btn" class="p-2 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-white transition" title="Close (Esc)" aria-label="Close">
             <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Linear Countdown Track for Slideshow -->
-      <div id="lb-progress-track" class="w-full h-[2px] bg-stone-900 opacity-0 transition-opacity">
+      <div id="lb-progress-track" class="w-full h-[2px] bg-stone-900/80 opacity-0 transition-opacity">
         <div id="lb-progress-bar" class="h-full bg-amber-400 w-0"></div>
       </div>
 
-      <!-- Center Image Viewing Stage (Zero Stacking Guaranteed) -->
-      <div id="lb-stage" class="relative flex-1 flex items-center justify-center min-h-0 w-full overflow-hidden my-auto cursor-pointer" title="Click photo to advance">
+      <!-- Center Image Viewing Stage (Supports Single + Multi-Photo Collages + 3D Carousel) -->
+      <div id="lb-stage" class="relative flex-1 flex items-center justify-center min-h-0 w-full overflow-hidden my-auto cursor-pointer" title="Click to advance">
         
         <!-- Loading Spinner -->
         <div id="lb-spinner" class="absolute z-10 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-150">
           <div class="w-9 h-9 border-2 border-stone-700 border-t-amber-400 rounded-full animate-spin"></div>
         </div>
 
-        <!-- Previous Button -->
-        <button id="lb-prev-btn" aria-label="Previous photograph" class="lb-chrome absolute left-2 sm:left-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
+        <!-- Previous Button (Hidden immediately during slideshow playback) -->
+        <button id="lb-prev-btn" aria-label="Previous photograph" class="lb-nav-arrow lb-chrome absolute left-2 sm:left-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
 
-        <!-- Active Enlarged Photo Frame -->
-        <div class="relative flex items-center justify-center max-w-full max-h-full overflow-hidden rounded p-1 sm:p-2 select-none">
-          <img id="lb-image" src="" alt="Enlarged view" class="lb-img-base lb-img-hidden max-h-[80vh] sm:max-h-[86vh] max-w-[95vw] object-contain rounded shadow-2xl" />
-        </div>
+        <!-- Dynamic Scene Mount (Zero Stacking Guaranteed) -->
+        <div id="lb-scene-mount" class="relative w-full h-full flex items-center justify-center overflow-hidden select-none"></div>
 
-        <!-- Next Button -->
-        <button id="lb-next-btn" aria-label="Next photograph" class="lb-chrome absolute right-2 sm:right-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
+        <!-- Next Button (Hidden immediately during slideshow playback) -->
+        <button id="lb-next-btn" aria-label="Next photograph" class="lb-nav-arrow lb-chrome absolute right-2 sm:right-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </button>
 
       </div>
 
       <!-- Bottom Hint Bar -->
-      <div class="lb-chrome relative z-30 pt-2 border-t border-stone-800 text-center text-[11px] text-stone-500 font-mono">
+      <div id="lb-footer" class="lb-chrome relative z-30 pt-2 border-t border-stone-800 text-center text-[11px] text-stone-500 font-mono">
         <span class="hidden sm:inline">Arrow Keys ← → Navigate • Space: Slideshow • F: Fullscreen • </span>Click photo to advance • Swipe on mobile
       </div>
 
@@ -545,17 +621,27 @@
     };
 
     const tripAudio = {
-      "Azores PT": "soundtrack.m4a",
-      "Barcelona": "soundtrack.m4a",
-      "Morocco": "soundtrack.m4a"
+      "Azores PT": {
+        "file": "soundtrack.m4a",
+        "v": "6099e368"
+      },
+      "Barcelona": {
+        "file": "soundtrack.m4a",
+        "v": "c6b2ef50"
+      },
+      "Morocco": {
+        "file": "soundtrack.m4a",
+        "v": "6ef054dc"
+      }
     };
     // <TRIP_REGISTRY_END>
 
-    // Robust dynamic trip routing from ?trip= URL parameter
+    // Robust case-insensitive dynamic trip routing from ?trip= URL parameter
     const urlParams = new URLSearchParams(window.location.search);
-    const requestedSlug = urlParams.get('trip') || 'Azores PT';
+    const rawSlug = (urlParams.get('trip') || 'Azores PT').trim();
     const tripSlugs = Object.keys(tripRegistry);
-    const tripSlug = tripRegistry[requestedSlug] ? requestedSlug : (tripSlugs[0] || 'Azores PT');
+    const matchedSlug = tripSlugs.find((k) => k.toLowerCase() === rawSlug.toLowerCase());
+    const tripSlug = matchedSlug || tripSlugs[0] || 'Azores PT';
     const currentMeta = tripMeta[tripSlug] || {};
 
     // Format title & subtitle dynamically
@@ -584,43 +670,68 @@
 
     // State Variables
     let currentIndex = 0;
+    let currentSceneCount = 1;
     let isSlideshow = false;
     let slideshowTimer = null;
     let cinemaIdleTimer = null;
     let activeRequestSeq = 0;
-    const SLIDESHOW_INTERVAL_MS = 4800;
+    let userPausedAudio = false;
 
-    // Varying cinematic transitions (shuffle-bag ensures no immediate repeats)
-    const SLIDESHOW_EFFECTS = [
-      'fx-ken-burns-in',
-      'fx-ken-burns-out',
-      'fx-drift-left',
-      'fx-drift-right',
-      'fx-curtain-reveal',
-      'fx-iris-reveal'
+    // Varying single-photo & multi-photo slideshow scenes
+    const SINGLE_SCENES = [
+      { id: 'single-zoom-in', count: 1, effect: 'fx-zoom-in', duration: 5000 },
+      { id: 'single-zoom-out', count: 1, effect: 'fx-zoom-out', duration: 5000 },
+      { id: 'single-slide-left', count: 1, effect: 'fx-slide-left', duration: 5000 },
+      { id: 'single-wipe-right', count: 1, effect: 'fx-wipe-right', duration: 5000 },
+      { id: 'single-iris-circle', count: 1, effect: 'fx-iris-circle', duration: 5000 }
     ];
-    const ALL_EFFECT_CLASSES = [...SLIDESHOW_EFFECTS, 'fx-manual-next', 'fx-manual-prev'];
-    let effectBag = [];
-    let lastEffect = null;
+    const MULTI_SCENES = [
+      { id: 'multi-diptych', count: 2, duration: 5800 },
+      { id: 'multi-carousel', count: 3, duration: 6200 },
+      { id: 'multi-triptych', count: 3, duration: 6000 },
+      { id: 'multi-cascade', count: 3, duration: 6200 }
+    ];
 
-    function pickSlideshowEffect() {
-      if (effectBag.length === 0) {
-        effectBag = [...SLIDESHOW_EFFECTS];
-        for (let i = effectBag.length - 1; i > 0; i--) {
+    let singleBag = [];
+    let multiBag = [];
+    let lastSingleId = null;
+    let lastMultiId = null;
+    let slideshowTurnCount = 0;
+
+    function drawFromBag(pool, bagRef, lastId) {
+      if (bagRef.length === 0) {
+        bagRef.push(...pool);
+        for (let i = bagRef.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [effectBag[i], effectBag[j]] = [effectBag[j], effectBag[i]];
+          [bagRef[i], bagRef[j]] = [bagRef[j], bagRef[i]];
         }
-        if (effectBag[effectBag.length - 1] === lastEffect && effectBag.length > 1) {
-          [effectBag[0], effectBag[effectBag.length - 1]] = [effectBag[effectBag.length - 1], effectBag[0]];
+        if (bagRef.length > 1 && bagRef[bagRef.length - 1].id === lastId) {
+          [bagRef[0], bagRef[bagRef.length - 1]] = [bagRef[bagRef.length - 1], bagRef[0]];
         }
       }
-      lastEffect = effectBag.pop();
-      return lastEffect;
+      return bagRef.pop();
+    }
+
+    function pickNextScene() {
+      // Alternate naturally between dramatic single-photo reveals and multi-photo collages/carousels
+      const preferMulti = photos.length >= 2 && (slideshowTurnCount % 2 === 1);
+      slideshowTurnCount++;
+
+      if (preferMulti) {
+        const eligibleMulti = MULTI_SCENES.filter((s) => s.count <= photos.length);
+        const picked = drawFromBag(eligibleMulti, multiBag, lastMultiId);
+        lastMultiId = picked.id;
+        return picked;
+      }
+
+      const picked = drawFromBag(SINGLE_SCENES, singleBag, lastSingleId);
+      lastSingleId = picked.id;
+      return picked;
     }
 
     // Lightbox Elements
     const lightboxModal = document.getElementById('lightbox-modal');
-    const lbImage = document.getElementById('lb-image');
+    const lbSceneMount = document.getElementById('lb-scene-mount');
     const lbSpinner = document.getElementById('lb-spinner');
     const lbCounter = document.getElementById('lb-counter');
     const lbFilename = document.getElementById('lb-filename');
@@ -680,11 +791,12 @@
 
     function enterFullscreen() {
       if (getFullscreenElement()) return;
-      const target = lightboxModal.open ? lightboxModal : document.documentElement;
-      const req = target.requestFullscreen || target.webkitRequestFullscreen || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      // Always request fullscreen on documentElement so Safari & Chrome reliably enter fullscreen with <dialog> in top-layer
+      const root = document.documentElement;
+      const req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
       if (typeof req === 'function') {
         try {
-          const result = req.call(target);
+          const result = req.call(root);
           if (result && typeof result.catch === 'function') result.catch(() => {});
         } catch (e) {}
       }
@@ -692,7 +804,7 @@
 
     function exitFullscreen() {
       if (!getFullscreenElement()) return;
-      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
       if (typeof exit === 'function') {
         try {
           const result = exit.call(document);
@@ -714,7 +826,7 @@
       lbFullscreenIcon.innerHTML = isFs
         ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>`
         : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>`;
-      if (!isFs) {
+      if (!isFs && !isSlideshow) {
         lightboxModal.classList.remove('cinema-idle');
       }
     }
@@ -727,7 +839,7 @@
           if (isSlideshow && lightboxModal.open) {
             lightboxModal.classList.add('cinema-idle');
           }
-        }, 2500);
+        }, 1500);
       }
     }
 
@@ -747,8 +859,153 @@
     });
 
     // -------------------------------------------------------------
-    // Lightbox & Stage Logic (Zero Stacking + Varying Transitions)
+    // Lightbox & Multi-Layout Cinematic Scene Engine (Zero Stacking)
     // -------------------------------------------------------------
+    function photoUrlAt(idx) {
+      const safeIdx = ((idx % photos.length) + photos.length) % photos.length;
+      const fileName = photos[safeIdx];
+      return {
+        index: safeIdx,
+        fileName,
+        url: `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(fileName)}`
+      };
+    }
+
+    function preloadAndDecode(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.src = url;
+        img.onload = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => resolve(true)).catch(() => resolve(true));
+          } else {
+            resolve(true);
+          }
+        };
+        img.onerror = () => resolve(false);
+      });
+    }
+
+    function buildSceneDOM(scene, items, direction) {
+      const frag = document.createDocumentFragment();
+
+      if (scene.count === 1) {
+        const item = items[0];
+        const wrap = document.createElement('div');
+        wrap.className = isSlideshow
+          ? "w-full h-full flex items-center justify-center overflow-hidden p-0"
+          : "w-full h-full flex items-center justify-center overflow-hidden p-2";
+
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.fileName;
+        img.className = isSlideshow
+          ? `scene-tile-img max-h-[100dvh] max-w-[100vw] w-auto h-auto object-contain ${scene.effect}`
+          : `scene-tile-img max-h-[80vh] sm:max-h-[86vh] max-w-[95vw] object-contain rounded shadow-2xl ${direction === 'prev' ? 'fx-manual-prev' : 'fx-manual-next'}`;
+        wrap.appendChild(img);
+        frag.appendChild(wrap);
+        return frag;
+      }
+
+      if (scene.id === 'multi-diptych') {
+        const grid = document.createElement('div');
+        grid.className = "w-full h-full grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 p-3 sm:p-6 items-center justify-items-center";
+
+        items.forEach((item, i) => {
+          const frame = document.createElement('div');
+          frame.className = "w-full h-full max-h-[46dvh] md:max-h-[92dvh] overflow-hidden rounded-lg bg-stone-950 shadow-2xl border border-white/10";
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.alt = item.fileName;
+          img.className = `scene-tile-img w-full h-full object-cover ${i === 0 ? 'fx-diptych-left' : 'fx-diptych-right'}`;
+          frame.appendChild(img);
+          grid.appendChild(frame);
+        });
+
+        frag.appendChild(grid);
+        return frag;
+      }
+
+      if (scene.id === 'multi-carousel') {
+        const stage = document.createElement('div');
+        stage.className = "scene-carousel-stage w-full h-full flex items-center justify-center gap-2 sm:gap-5 px-3 sm:px-8 py-6";
+
+        const slots = [
+          { wrap: "hidden sm:block w-[27%] h-[64dvh] overflow-hidden rounded-xl border border-white/10 shadow-2xl", fx: "fx-carousel-left" },
+          { wrap: "w-[92%] sm:w-[46%] h-[78dvh] overflow-hidden rounded-xl border border-amber-300/30 shadow-2xl z-10", fx: "fx-carousel-center" },
+          { wrap: "hidden sm:block w-[27%] h-[64dvh] overflow-hidden rounded-xl border border-white/10 shadow-2xl", fx: "fx-carousel-right" }
+        ];
+
+        items.forEach((item, i) => {
+          const slot = slots[i] || slots[1];
+          const frame = document.createElement('div');
+          frame.className = `${slot.wrap} ${slot.fx} bg-stone-950`;
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.alt = item.fileName;
+          img.className = "scene-tile-img w-full h-full object-cover";
+          frame.appendChild(img);
+          stage.appendChild(frame);
+        });
+
+        frag.appendChild(stage);
+        return frag;
+      }
+
+      if (scene.id === 'multi-triptych') {
+        const grid = document.createElement('div');
+        grid.className = "w-full h-full grid grid-cols-1 md:grid-cols-12 grid-rows-3 md:grid-rows-2 gap-3 sm:gap-4 p-3 sm:p-6";
+
+        const layoutClasses = [
+          "md:col-span-7 md:row-span-2",
+          "md:col-span-5 md:row-span-1",
+          "md:col-span-5 md:row-span-1"
+        ];
+
+        items.forEach((item, i) => {
+          const frame = document.createElement('div');
+          frame.className = `${layoutClasses[i]} overflow-hidden rounded-lg bg-stone-950 border border-white/10 shadow-2xl`;
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.alt = item.fileName;
+          img.className = "scene-tile-img w-full h-full object-cover fx-triptych-pop";
+          img.style.animationDelay = `${i * 180}ms`;
+          frame.appendChild(img);
+          grid.appendChild(frame);
+        });
+
+        frag.appendChild(grid);
+        return frag;
+      }
+
+      // multi-cascade: 3 framed gallery prints floating across darkroom canvas
+      const cascade = document.createElement('div');
+      cascade.className = "w-full h-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 px-4 sm:px-10 py-6";
+      const tilts = [
+        { start: '-8deg', end: '-2.8deg' },
+        { start: '4deg', end: '1.2deg' },
+        { start: '9deg', end: '3.2deg' }
+      ];
+
+      items.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = "w-[86%] sm:w-[31%] h-[28dvh] sm:h-[66dvh] p-1.5 sm:p-2 bg-stone-900/95 border border-white/20 rounded-md shadow-2xl overflow-hidden fx-cascade-card";
+        card.style.setProperty('--tilt-start', tilts[i].start);
+        card.style.setProperty('--tilt-end', tilts[i].end);
+        card.style.animationDelay = `${i * 190}ms`;
+
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.fileName;
+        img.className = "scene-tile-img w-full h-full object-cover rounded-sm";
+        card.appendChild(img);
+        cascade.appendChild(card);
+      });
+
+      frag.appendChild(cascade);
+      return frag;
+    }
+
     function openLightbox(index, options = {}) {
       if (!lightboxModal.open) {
         lightboxModal.showModal();
@@ -761,103 +1018,88 @@
     }
 
     function closeLightbox() {
-      stopSlideshow();
+      stopSlideshow({ restoreSingle: false });
       exitFullscreen();
+      lbSceneMount.replaceChildren();
       if (lightboxModal.open) {
         lightboxModal.close();
       }
       document.body.style.overflow = 'auto';
     }
 
-    function applyImageAnimation(effectClass) {
-      lbImage.classList.remove('lb-img-hidden', ...ALL_EFFECT_CLASSES);
-      void lbImage.offsetWidth; // Reset animation cleanly for next frame
-      if (effectClass) {
-        lbImage.classList.add(effectClass);
-      }
-    }
-
     function displayPhoto(index, direction = 'next') {
-      currentIndex = (index + photos.length) % photos.length;
-      const fileName = photos[currentIndex];
-      const fullUrl = `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(fileName)}`;
+      if (photos.length === 0) return;
 
-      // Pause any pending slideshow advance while fetching the next high-res frame
+      currentIndex = ((index % photos.length) + photos.length) % photos.length;
+
+      // Pause any pending slideshow advance while loading the next scene
       if (slideshowTimer) clearTimeout(slideshowTimer);
       if (isSlideshow) {
         lbProgressBar.style.transition = 'none';
         lbProgressBar.style.width = '0%';
       }
 
-      // Instantly hide the previous image so it vanishes completely (ZERO STACKING)
-      lbImage.classList.remove(...ALL_EFFECT_CLASSES);
-      lbImage.classList.add('lb-img-hidden');
+      const scene = isSlideshow
+        ? pickNextScene()
+        : { id: 'manual-single', count: 1, duration: 0 };
 
-      // Show loader spinner
+      currentSceneCount = scene.count;
+
+      const items = [];
+      for (let i = 0; i < scene.count; i++) {
+        items.push(photoUrlAt(currentIndex + i));
+      }
+
+      // Immediately clear previous scene so old images NEVER stack behind new ones
+      lbSceneMount.replaceChildren();
       lbSpinner.classList.remove('opacity-0');
 
-      // Update header details
-      lbCounter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
-      lbFilename.textContent = fileName;
+      // Update counter & filename indicator
+      const startNum = String(currentIndex + 1).padStart(2, '0');
+      const totalNum = String(photos.length).padStart(2, '0');
+      if (scene.count > 1) {
+        const endIdx = ((currentIndex + scene.count - 1) % photos.length) + 1;
+        const endNum = String(endIdx).padStart(2, '0');
+        lbCounter.textContent = `${startNum}–${endNum} / ${totalNum}`;
+        lbFilename.textContent = `${scene.count} frames`;
+      } else {
+        lbCounter.textContent = `${startNum} / ${totalNum}`;
+        lbFilename.textContent = items[0].fileName;
+      }
 
       // Track request sequence to prevent race conditions during rapid navigation
       const currentSeq = ++activeRequestSeq;
 
-      // Preload new image off-screen before displaying
-      const offscreenImg = new Image();
-      offscreenImg.src = fullUrl;
+      // Preload & decode every image in this scene before revealing
+      Promise.all(items.map((item) => preloadAndDecode(item.url))).then(() => {
+        if (currentSeq !== activeRequestSeq) return; // Stale request
 
-      const revealImage = () => {
-        if (currentSeq !== activeRequestSeq) return; // Stale request, ignore
-
-        lbImage.src = fullUrl;
-        lbImage.alt = fileName;
         lbSpinner.classList.add('opacity-0');
-
-        const effectClass = isSlideshow
-          ? pickSlideshowEffect()
-          : (direction === 'prev' ? 'fx-manual-prev' : 'fx-manual-next');
-
-        applyImageAnimation(effectClass);
+        lbSceneMount.replaceChildren(buildSceneDOM(scene, items, direction));
 
         if (isSlideshow) {
-          resetSlideshowTimer();
+          resetSlideshowTimer(scene.duration);
         }
 
-        // Preload the next 2 images in sequence for zero-wait transitions
-        for (let offset = 1; offset <= 2; offset++) {
-          const upcomingIdx = (currentIndex + offset) % photos.length;
+        // Preload the next 4 upcoming photos so multi-photo montages load instantaneously
+        for (let offset = scene.count; offset < scene.count + 4; offset++) {
+          const nextItem = photoUrlAt(currentIndex + offset);
           const preload = new Image();
-          preload.src = `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(photos[upcomingIdx])}`;
+          preload.src = nextItem.url;
         }
-      };
-
-      offscreenImg.onload = () => {
-        if (typeof offscreenImg.decode === 'function') {
-          offscreenImg.decode().then(revealImage).catch(revealImage);
-        } else {
-          revealImage();
-        }
-      };
-
-      offscreenImg.onerror = () => {
-        if (currentSeq !== activeRequestSeq) return;
-        lbSpinner.classList.add('opacity-0');
-        if (isSlideshow) {
-          resetSlideshowTimer();
-        }
-      };
+      });
     }
 
     function nextPhoto() {
-      displayPhoto(currentIndex + 1, 'next');
+      const step = isSlideshow ? currentSceneCount : 1;
+      displayPhoto(currentIndex + step, 'next');
     }
 
     function prevPhoto() {
       displayPhoto(currentIndex - 1, 'prev');
     }
 
-    // Advance by clicking directly on the photo stage
+    // Advance by clicking directly on the photo stage (or reveal chrome briefly in slideshow)
     lbStage.addEventListener('click', (e) => {
       if (e.target.closest('#lb-prev-btn') || e.target.closest('#lb-next-btn')) return;
       scheduleCinemaIdle();
@@ -879,28 +1121,36 @@
     document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
 
     // -------------------------------------------------------------
-    // Slideshow System (Fullscreen on Play + Varying Transitions)
+    // Slideshow System (True Fullscreen + Multi-Layout + No Arrows)
     // -------------------------------------------------------------
     function startSlideshow(options = {}) {
       isSlideshow = true;
+      slideshowTurnCount = 0;
+      lightboxModal.classList.add('slideshow-playing');
       lbSlideshowLabel.textContent = "Pause";
       lbSlideshowIcon.innerHTML = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
       lbProgressTrack.classList.remove('opacity-0');
 
-      // Enter true fullscreen immediately inside the user gesture
+      // Enter true native fullscreen immediately inside the user click gesture
       enterFullscreen();
       scheduleCinemaIdle();
 
+      // Also start the album soundtrack automatically unless user explicitly paused it
+      if (!userPausedAudio && soundtrackAudio.paused) {
+        soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => {});
+      }
+
       if (!options.skipInitialDisplay) {
-        // Animate the currently displayed photo immediately and start countdown
-        applyImageAnimation(pickSlideshowEffect());
-        resetSlideshowTimer();
+        displayPhoto(currentIndex, 'next');
       }
     }
 
-    function stopSlideshow() {
+    function stopSlideshow(options = {}) {
+      const wasSlideshow = isSlideshow;
       isSlideshow = false;
+      currentSceneCount = 1;
       clearCinemaIdle();
+      lightboxModal.classList.remove('slideshow-playing');
       if (slideshowTimer) clearTimeout(slideshowTimer);
       slideshowTimer = null;
       lbSlideshowLabel.textContent = "Slideshow";
@@ -908,6 +1158,11 @@
       lbProgressTrack.classList.add('opacity-0');
       lbProgressBar.style.width = '0%';
       lbProgressBar.style.transition = 'none';
+
+      // When pausing from a multi-photo scene while lightbox stays open, return cleanly to single frame view
+      if (wasSlideshow && options.restoreSingle !== false && lightboxModal.open) {
+        displayPhoto(currentIndex, 'next');
+      }
     }
 
     function toggleSlideshow() {
@@ -922,18 +1177,18 @@
       }
     }
 
-    function resetSlideshowTimer() {
+    function resetSlideshowTimer(durationMs = 5200) {
       if (slideshowTimer) clearTimeout(slideshowTimer);
 
       lbProgressBar.style.transition = 'none';
       lbProgressBar.style.width = '0%';
       void lbProgressBar.offsetWidth; // Force layout reflow
-      lbProgressBar.style.transition = `width ${SLIDESHOW_INTERVAL_MS}ms linear`;
+      lbProgressBar.style.transition = `width ${durationMs}ms linear`;
       lbProgressBar.style.width = '100%';
 
       slideshowTimer = setTimeout(() => {
         nextPhoto();
-      }, SLIDESHOW_INTERVAL_MS);
+      }, durationMs);
     }
 
     lbSlideshowToggle.addEventListener('click', (e) => {
@@ -942,11 +1197,13 @@
     });
 
     document.getElementById('header-slideshow-btn').addEventListener('click', () => {
+      // Request fullscreen right at the start of the click event for maximum browser compatibility
+      enterFullscreen();
       openLightbox(0, { autoplay: true });
     });
 
     // -------------------------------------------------------------
-    // Soundtrack Audio Controller (Per-Trip R2 Audio + Fallback)
+    // Soundtrack Audio Controller (Per-Trip Cache-Busted R2 Audio)
     // -------------------------------------------------------------
     const DEFAULT_SOUNDTRACK = "soundtrack.mp3";
     const soundtrackAudio = document.getElementById('soundtrack-audio');
@@ -954,17 +1211,22 @@
     const soundtrackLabel = document.getElementById('soundtrack-label');
     const soundtrackBars = document.querySelectorAll('#soundtrack-bars span');
 
-    // Resolve soundtrack: tripMeta override -> tripAudio from R2 -> default soundtrack.mp3
+    // Resolve soundtrack: tripMeta override -> tripAudio from R2 (with ETag cache-buster) -> default soundtrack.mp3
+    const audioEntry = typeof tripAudio !== 'undefined' ? tripAudio[tripSlug] : null;
     const resolvedSoundtrackUrl = currentMeta.audio
       ? currentMeta.audio
-      : (typeof tripAudio !== 'undefined' && tripAudio[tripSlug])
-        ? `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(tripAudio[tripSlug])}`
+      : audioEntry
+        ? (typeof audioEntry === 'string'
+            ? `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(audioEntry)}`
+            : `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(audioEntry.file)}?v=${encodeURIComponent(audioEntry.v)}`)
         : DEFAULT_SOUNDTRACK;
 
     soundtrackAudio.src = resolvedSoundtrackUrl;
+    soundtrackAudio.load();
     soundtrackAudio.addEventListener('error', () => {
       if (!soundtrackAudio.src.endsWith(DEFAULT_SOUNDTRACK)) {
         soundtrackAudio.src = DEFAULT_SOUNDTRACK;
+        soundtrackAudio.load();
       }
     });
 
@@ -982,12 +1244,14 @@
 
     function toggleSoundtrack() {
       if (soundtrackAudio.paused) {
+        userPausedAudio = false;
         soundtrackAudio.play().then(() => {
           updateAudioUI(true);
         }).catch((err) => {
           console.warn("Audio playback initiated:", err);
         });
       } else {
+        userPausedAudio = true;
         soundtrackAudio.pause();
         updateAudioUI(false);
       }

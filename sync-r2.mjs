@@ -98,7 +98,10 @@ function main() {
       folders.get(folder).push(fileName);
     } else if (AUDIO_EXTENSIONS.test(fileName)) {
       if (!audioByFolder.has(folder)) audioByFolder.set(folder, []);
-      audioByFolder.get(folder).push(fileName);
+      audioByFolder.get(folder).push({
+        file: fileName,
+        v: String(obj.etag || "").replace(/"/g, "").slice(0, 8) || "1",
+      });
     }
   }
 
@@ -109,10 +112,10 @@ function main() {
   for (const folder of sortedFolderNames) {
     registry[folder] = folders.get(folder).sort(naturalCompare);
 
-    const tracks = (audioByFolder.get(folder) || []).sort(naturalCompare);
+    const tracks = (audioByFolder.get(folder) || []).sort((a, b) => naturalCompare(a.file, b.file));
     if (tracks.length > 0) {
       // Prefer a file named soundtrack.* if present, otherwise first track
-      const preferred = tracks.find((t) => /^soundtrack\./i.test(t)) || tracks[0];
+      const preferred = tracks.find((t) => /^soundtrack\./i.test(t.file)) || tracks[0];
       tripAudio[folder] = preferred;
     }
   }
@@ -143,7 +146,9 @@ function main() {
 
   console.log("Updated index.html with R2 albums:");
   for (const [album, files] of Object.entries(registry)) {
-    const audioNote = tripAudio[album] ? ` | soundtrack: ${tripAudio[album]}` : " | soundtrack: default";
+    const audioNote = tripAudio[album]
+      ? ` | soundtrack: ${tripAudio[album].file} (v=${tripAudio[album].v})`
+      : " | soundtrack: default";
     console.log(`  - ${album}: ${files.length} photos${audioNote}`);
   }
 }
