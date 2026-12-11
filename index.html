@@ -170,14 +170,14 @@
     .lb-chrome {
       transition: opacity 350ms ease;
     }
-    dialog.slideshow-playing .lb-nav-arrow {
+    #lightbox-modal.slideshow-playing .lb-nav-arrow {
       display: none !important;
     }
-    dialog.slideshow-playing #lb-shell {
+    #lightbox-modal.slideshow-playing #lb-shell {
       padding: 0 !important;
       background: #000000;
     }
-    dialog.slideshow-playing #lb-header {
+    #lightbox-modal.slideshow-playing #lb-header {
       position: fixed;
       top: 0;
       left: 0;
@@ -186,7 +186,7 @@
       border-bottom: none;
       background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
     }
-    dialog.slideshow-playing #lb-progress-track {
+    #lightbox-modal.slideshow-playing #lb-progress-track {
       position: fixed;
       top: 0;
       left: 0;
@@ -194,21 +194,24 @@
       z-index: 40;
       height: 3px;
     }
-    dialog.slideshow-playing #lb-footer {
+    #lightbox-modal.slideshow-playing #lb-footer {
       display: none;
     }
-    dialog.slideshow-playing.cinema-idle .lb-chrome {
+    #lightbox-modal.slideshow-playing.cinema-idle .lb-chrome {
       opacity: 0;
       pointer-events: none;
     }
-    dialog.slideshow-playing.cinema-idle {
+    #lightbox-modal.slideshow-playing.cinema-idle {
       cursor: none;
     }
 
-    /* Fullscreen Lightbox Top-Layer & Background Isolation */
+    /* Fullscreen Lightbox & Background Grid Isolation */
     body.lightbox-open #page-shell {
       visibility: hidden;
       pointer-events: none;
+    }
+    #lightbox-modal[hidden] {
+      display: none !important;
     }
     #lightbox-modal:fullscreen,
     #lightbox-modal:-webkit-full-screen {
@@ -301,8 +304,8 @@
 
   </div><!-- /#page-shell -->
 
-  <!-- Fullscreen Lightbox Modal (<dialog closedby="any">) -->
-  <dialog id="lightbox-modal" closedby="any" class="m-0 p-0 max-w-none max-h-none w-screen h-[100dvh] bg-black border-0 outline-none text-stone-100 z-50">
+  <!-- Fullscreen Lightbox Overlay (zero top-layer conflicts with native fullscreen) -->
+  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden class="fixed inset-0 w-screen h-[100dvh] bg-black text-stone-100 z-[9999]">
     <div id="lb-shell" class="relative w-full h-full flex flex-col justify-between p-3 sm:p-6 select-none bg-stone-950/98 backdrop-blur-xl">
 
       <!-- Modal Top Header -->
@@ -368,7 +371,7 @@
       </div>
 
     </div>
-  </dialog>
+  </div>
 
   <!-- HTML5 Background Audio (src set dynamically per trip) -->
   <audio id="soundtrack-audio" preload="auto" loop></audio>
@@ -1162,25 +1165,17 @@
     // -------------------------------------------------------------
     // Fullscreen & Cinema Idle Helpers
     // -------------------------------------------------------------
-    let isReorderingTopLayer = false;
+    let isLightboxOpen = false;
+    let lastFocusedCard = null;
 
     function getFullscreenElement() {
       return document.fullscreenElement || document.webkitFullscreenElement || null;
     }
 
-    function promoteLightboxToTop() {
-      if (!lightboxModal.open) return;
-      // Re-open in Top Layer so <dialog> is always stacked ABOVE <html>:fullscreen
-      isReorderingTopLayer = true;
-      lightboxModal.close();
-      lightboxModal.showModal();
-      isReorderingTopLayer = false;
-    }
-
     function enterFullscreen() {
       if (getFullscreenElement()) return;
-      // Prefer fullscreening the <dialog> itself so only the lightbox enters fullscreen
-      const primary = lightboxModal.open ? lightboxModal : document.documentElement;
+      // Fullscreen the lightbox overlay div directly (works cleanly on Safari, Chrome, Firefox, Edge with zero Top-Layer conflicts)
+      const primary = isLightboxOpen ? lightboxModal : document.documentElement;
       const fallback = document.documentElement;
       const reqPrimary = primary.requestFullscreen || primary.webkitRequestFullscreen || primary.msRequestFullscreen;
 
@@ -1224,17 +1219,10 @@
     }
 
     function updateFullscreenIcon() {
-      const fsEl = getFullscreenElement();
-      const isFs = Boolean(fsEl);
+      const isFs = Boolean(getFullscreenElement());
       lbFullscreenIcon.innerHTML = isFs
         ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>`
         : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>`;
-
-      // If documentElement entered fullscreen while <dialog> was already open, re-promote <dialog> above <html>
-      if (fsEl === document.documentElement && lightboxModal.open) {
-        promoteLightboxToTop();
-      }
-
       if (!isFs && !isSlideshow) {
         lightboxModal.classList.remove('cinema-idle');
       }
@@ -1243,9 +1231,9 @@
     function scheduleCinemaIdle() {
       lightboxModal.classList.remove('cinema-idle');
       if (cinemaIdleTimer) clearTimeout(cinemaIdleTimer);
-      if (isSlideshow && lightboxModal.open) {
+      if (isSlideshow && isLightboxOpen) {
         cinemaIdleTimer = setTimeout(() => {
-          if (isSlideshow && lightboxModal.open) {
+          if (isSlideshow && isLightboxOpen) {
             lightboxModal.classList.add('cinema-idle');
           }
         }, 1500);
@@ -1416,12 +1404,12 @@
     }
 
     function openLightbox(index, options = {}) {
-      if (!lightboxModal.open) {
-        lightboxModal.showModal();
+      if (!isLightboxOpen) {
+        lastFocusedCard = document.activeElement;
+        isLightboxOpen = true;
+        lightboxModal.hidden = false;
         document.body.style.overflow = 'hidden';
         document.body.classList.add('lightbox-open');
-      } else if (getFullscreenElement() === document.documentElement) {
-        promoteLightboxToTop();
       }
       if (options.autoplay) {
         startSlideshow({ skipInitialDisplay: true });
@@ -1430,15 +1418,17 @@
     }
 
     function closeLightbox() {
-      if (isReorderingTopLayer) return;
+      if (!isLightboxOpen) return;
+      isLightboxOpen = false;
       stopSlideshow({ restoreSingle: false });
       exitFullscreen();
       lbSceneMount.replaceChildren();
+      lightboxModal.hidden = true;
       document.body.classList.remove('lightbox-open');
-      if (lightboxModal.open) {
-        lightboxModal.close();
-      }
       document.body.style.overflow = 'auto';
+      if (lastFocusedCard && typeof lastFocusedCard.focus === 'function') {
+        lastFocusedCard.focus();
+      }
     }
 
     function displayPhoto(index, direction = 'next') {
@@ -1574,7 +1564,7 @@
       lbProgressBar.style.transition = 'none';
 
       // When pausing from a multi-photo scene while lightbox stays open, return cleanly to single frame view
-      if (wasSlideshow && options.restoreSingle !== false && lightboxModal.open) {
+      if (wasSlideshow && options.restoreSingle !== false && isLightboxOpen) {
         displayPhoto(currentIndex, 'next');
       }
     }
@@ -1583,7 +1573,7 @@
       if (isSlideshow) {
         stopSlideshow();
       } else {
-        if (!lightboxModal.open) {
+        if (!isLightboxOpen) {
           openLightbox(currentIndex, { autoplay: true });
         } else {
           startSlideshow();
@@ -1708,7 +1698,7 @@
     // Keyboard Shortcuts & Touch Gestures
     // -------------------------------------------------------------
     document.addEventListener('keydown', (e) => {
-      if (lightboxModal.open) {
+      if (isLightboxOpen) {
         scheduleCinemaIdle();
         if (e.key === 'ArrowRight') {
           nextPhoto();
@@ -1745,24 +1735,6 @@
         }
       }
     }, { passive: true });
-
-    // Modern Web Guidance: Light-dismiss fallback for <dialog> backdrop clicks
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      lightboxModal.addEventListener('click', (event) => {
-        if (event.target !== lightboxModal) return;
-        const rect = lightboxModal.getBoundingClientRect();
-        const isDialogContent = (
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width
-        );
-        if (isDialogContent) return;
-        closeLightbox();
-      });
-    }
-
-    lightboxModal.addEventListener('close', closeLightbox);
   </script>
 </body>
 </html>
