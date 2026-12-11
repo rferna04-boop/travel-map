@@ -205,6 +205,22 @@
       cursor: none;
     }
 
+    /* Fullscreen Lightbox Top-Layer & Background Isolation */
+    body.lightbox-open #page-shell {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #lightbox-modal:fullscreen,
+    #lightbox-modal:-webkit-full-screen {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background: #000000;
+    }
+
     /* Touch optimizations */
     .no-tap-highlight {
       -webkit-tap-highlight-color: transparent;
@@ -212,6 +228,9 @@
   </style>
 </head>
 <body class="bg-stone-950 text-stone-100 min-h-screen font-sans selection:bg-amber-900/50 selection:text-amber-100 antialiased no-tap-highlight">
+
+  <!-- Page Shell (hidden while lightbox is open so the grid can never overlap fullscreen) -->
+  <div id="page-shell">
 
   <!-- Global Sticky Navigation Bar -->
   <header class="sticky top-0 z-40 bg-stone-950/90 backdrop-blur-md border-b border-stone-800/80">
@@ -279,6 +298,8 @@
     <p class="uppercase tracking-widest text-stone-400 mb-1">FERNANDES PHOTOGRAPHY</p>
     <p>High-resolution travel visual chronicles.</p>
   </footer>
+
+  </div><!-- /#page-shell -->
 
   <!-- Fullscreen Lightbox Modal (<dialog closedby="any">) -->
   <dialog id="lightbox-modal" closedby="any" class="m-0 p-0 max-w-none max-h-none w-screen h-[100dvh] bg-black border-0 outline-none text-stone-100 z-50">
@@ -1141,19 +1162,44 @@
     // -------------------------------------------------------------
     // Fullscreen & Cinema Idle Helpers
     // -------------------------------------------------------------
+    let isReorderingTopLayer = false;
+
     function getFullscreenElement() {
       return document.fullscreenElement || document.webkitFullscreenElement || null;
     }
 
+    function promoteLightboxToTop() {
+      if (!lightboxModal.open) return;
+      // Re-open in Top Layer so <dialog> is always stacked ABOVE <html>:fullscreen
+      isReorderingTopLayer = true;
+      lightboxModal.close();
+      lightboxModal.showModal();
+      isReorderingTopLayer = false;
+    }
+
     function enterFullscreen() {
       if (getFullscreenElement()) return;
-      // Always request fullscreen on documentElement so Safari & Chrome reliably enter fullscreen with <dialog> in top-layer
-      const root = document.documentElement;
-      const req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
-      if (typeof req === 'function') {
+      // Prefer fullscreening the <dialog> itself so only the lightbox enters fullscreen
+      const primary = lightboxModal.open ? lightboxModal : document.documentElement;
+      const fallback = document.documentElement;
+      const reqPrimary = primary.requestFullscreen || primary.webkitRequestFullscreen || primary.msRequestFullscreen;
+
+      if (typeof reqPrimary === 'function') {
         try {
-          const result = req.call(root);
-          if (result && typeof result.catch === 'function') result.catch(() => {});
+          const result = reqPrimary.call(primary);
+          if (result && typeof result.catch === 'function') {
+            result.catch(() => {
+              if (primary !== fallback) {
+                const reqFallback = fallback.requestFullscreen || fallback.webkitRequestFullscreen || fallback.msRequestFullscreen;
+                if (typeof reqFallback === 'function') {
+                  try {
+                    const r2 = reqFallback.call(fallback);
+                    if (r2 && typeof r2.catch === 'function') r2.catch(() => {});
+                  } catch (e) {}
+                }
+              }
+            });
+          }
         } catch (e) {}
       }
     }
@@ -1178,10 +1224,17 @@
     }
 
     function updateFullscreenIcon() {
-      const isFs = Boolean(getFullscreenElement());
+      const fsEl = getFullscreenElement();
+      const isFs = Boolean(fsEl);
       lbFullscreenIcon.innerHTML = isFs
         ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>`
         : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>`;
+
+      // If documentElement entered fullscreen while <dialog> was already open, re-promote <dialog> above <html>
+      if (fsEl === document.documentElement && lightboxModal.open) {
+        promoteLightboxToTop();
+      }
+
       if (!isFs && !isSlideshow) {
         lightboxModal.classList.remove('cinema-idle');
       }
@@ -1366,6 +1419,9 @@
       if (!lightboxModal.open) {
         lightboxModal.showModal();
         document.body.style.overflow = 'hidden';
+        document.body.classList.add('lightbox-open');
+      } else if (getFullscreenElement() === document.documentElement) {
+        promoteLightboxToTop();
       }
       if (options.autoplay) {
         startSlideshow({ skipInitialDisplay: true });
@@ -1374,9 +1430,11 @@
     }
 
     function closeLightbox() {
+      if (isReorderingTopLayer) return;
       stopSlideshow({ restoreSingle: false });
       exitFullscreen();
       lbSceneMount.replaceChildren();
+      document.body.classList.remove('lightbox-open');
       if (lightboxModal.open) {
         lightboxModal.close();
       }
@@ -1553,8 +1611,7 @@
     });
 
     document.getElementById('header-slideshow-btn').addEventListener('click', () => {
-      // Request fullscreen right at the start of the click event for maximum browser compatibility
-      enterFullscreen();
+      // Open <dialog> first so startSlideshow() can fullscreen the dialog directly without grid overlap
       openLightbox(0, { autoplay: true });
     });
 
