@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https://pub-fc0bf7fe0db244c695384fd77eeac1ca.r2.dev data: blob:; media-src 'self' blob: data: https:;" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch (e) {}
+  </script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https://pub-fc0bf7fe0db244c695384fd77eeac1ca.r2.dev https://travel-map-api.rferna04.workers.dev data: blob:; media-src 'self' https://pub-fc0bf7fe0db244c695384fd77eeac1ca.r2.dev https://travel-map-api.rferna04.workers.dev blob: data: https:; connect-src 'self' https://travel-map-api.rferna04.workers.dev https://pub-fc0bf7fe0db244c695384fd77eeac1ca.r2.dev;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Travel Photography — Visual Journal</title>
-  
+  <title>FERNANDES — Travel Memories</title>
+
   <!-- Typography Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -28,23 +34,106 @@
   </script>
 
   <style>
+    /* Modern Light/Dark Color Scheme Sync (follows OS by default, overridable via toggle) */
+    :root {
+      color-scheme: light dark;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      /* Warm Editorial Light Palette (cream + deep forest green) / Sleek Obsidian Dark Palette (stone + amber) */
+      --bg-page: light-dark(#f6f5f0, #0c0a09);
+      --bg-surface: light-dark(#ffffff, #171412);
+      --bg-surface-soft: light-dark(#efede6, #1c1917);
+      --bg-header: light-dark(rgba(246, 245, 240, 0.9), rgba(12, 10, 9, 0.9));
+      --border-subtle: light-dark(#e3e0d7, #292524);
+      --border-strong: light-dark(#cdc8bb, #44403c);
+      --text-primary: light-dark(#1a201d, #f5f5f4);
+      --text-secondary: light-dark(#5c635f, #a8a29e);
+      --text-muted: light-dark(#7c827e, #78716c);
+      --accent-primary: light-dark(#1f4e3d, #f59e0b);
+      --accent-primary-hover: light-dark(#163b2e, #fbbf24);
+      --accent-primary-fg: light-dark(#ffffff, #0c0a09);
+      --accent-soft-bg: light-dark(rgba(31, 78, 61, 0.1), rgba(245, 158, 11, 0.14));
+      --accent-soft-border: light-dark(rgba(31, 78, 61, 0.3), rgba(245, 158, 11, 0.4));
+      --accent-soft-text: light-dark(#1f4e3d, #fcd34d);
+      --card-shadow: light-dark(0 14px 36px -14px rgba(24, 34, 29, 0.14), 0 18px 40px -12px rgba(0, 0, 0, 0.6));
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .theme-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-subtle);
+    }
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+      box-shadow: var(--card-shadow);
+    }
+    .theme-surface-flat {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+    .theme-surface-soft {
+      background-color: var(--bg-surface-soft);
+      border-color: var(--border-subtle);
+    }
+    .theme-border { border-color: var(--border-subtle); }
+    .theme-text { color: var(--text-primary); }
+    .theme-text-secondary { color: var(--text-secondary); }
+    .theme-text-muted { color: var(--text-muted); }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: var(--accent-primary-fg);
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+    .btn-secondary {
+      background-color: var(--bg-surface-soft);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+    }
+    .pill-active {
+      background-color: var(--accent-soft-bg);
+      border-color: var(--accent-soft-border) !important;
+      color: var(--accent-soft-text) !important;
+    }
+
+    /* Theme Toggle Icon Visibility via CSS only (syncs with OS and meta override) */
+    .theme-icon-sun { display: none; }
+    .theme-icon-moon { display: inline-flex; }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun { display: inline-flex; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon { display: none; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon { display: none; }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0c0a09; }
-    ::-webkit-scrollbar-thumb { background: #292524; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #44403c; }
-
-    /* Dialog backdrop */
-    dialog::backdrop {
-      background: rgba(4, 4, 4, 0.95);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
 
     /* Equalizer Wave Animation (reduced-motion safe) */
     @keyframes eqWave {
       0%, 100% { height: 3px; }
       50% { height: 14px; }
+    }
+    .eq-bar {
+      background-color: var(--accent-primary);
     }
     .eq-bar-active {
       height: 10px;
@@ -134,7 +223,6 @@
       opacity: 1;
     }
 
-    /* Reduced-motion gentle fallback (no spatial movement, always finishes opaque) */
     @media (prefers-reduced-motion: reduce) {
       .fx-zoom-in, .fx-zoom-out, .fx-slide-left, .fx-wipe-right, .fx-iris-circle,
       .fx-diptych-left, .fx-diptych-right, .fx-carousel-left, .fx-carousel-center,
@@ -167,50 +255,33 @@
     }
 
     /* Fullscreen Slideshow Mode: Immediately hide arrows & expand edge-to-edge */
-    .lb-chrome {
-      transition: opacity 350ms ease;
-    }
-    #lightbox-modal.slideshow-playing .lb-nav-arrow {
-      display: none !important;
-    }
-    #lightbox-modal.slideshow-playing #lb-shell {
-      padding: 0 !important;
-      background: #000000;
-    }
+    .lb-chrome { transition: opacity 350ms ease; }
+    #lightbox-modal.slideshow-playing .lb-nav-arrow { display: none !important; }
+    #lightbox-modal.slideshow-playing #lb-shell { padding: 0 !important; background: #000000; }
     #lightbox-modal.slideshow-playing #lb-header {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       padding: 1rem 1.5rem;
       border-bottom: none;
       background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
     }
     #lightbox-modal.slideshow-playing #lb-progress-track {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       z-index: 40;
       height: 3px;
     }
-    #lightbox-modal.slideshow-playing #lb-footer {
-      display: none;
-    }
-    #lightbox-modal.slideshow-playing.cinema-idle .lb-chrome {
-      opacity: 0;
-      pointer-events: none;
-    }
-    #lightbox-modal.slideshow-playing.cinema-idle {
-      cursor: none;
-    }
+    #lightbox-modal.slideshow-playing #lb-footer { display: none; }
+    #lightbox-modal.slideshow-playing.cinema-idle .lb-chrome { opacity: 0; pointer-events: none; }
+    #lightbox-modal.slideshow-playing.cinema-idle { cursor: none; }
 
     /* Fullscreen Lightbox & Background Grid Isolation */
     body.lightbox-open #page-shell {
       visibility: hidden;
       pointer-events: none;
     }
-    #lightbox-modal[hidden] {
+    /* Ensure HTML hidden attribute always wins over Tailwind display utilities (e.g. .flex) */
+    [hidden] {
       display: none !important;
     }
     #lightbox-modal:fullscreen,
@@ -224,114 +295,392 @@
       background: #000000;
     }
 
-    /* Touch optimizations */
-    .no-tap-highlight {
-      -webkit-tap-highlight-color: transparent;
-    }
+    .no-tap-highlight { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-100 min-h-screen font-sans selection:bg-amber-900/50 selection:text-amber-100 antialiased no-tap-highlight">
+<body class="min-h-screen font-sans antialiased no-tap-highlight">
 
-  <!-- Page Shell (hidden while lightbox is open so the grid can never overlap fullscreen) -->
-  <div id="page-shell">
+  <!-- Page Shell (hidden while lightbox is open so grid can never overlap fullscreen) -->
+  <div id="page-shell" class="min-h-screen flex flex-col">
 
-  <!-- Global Sticky Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-stone-950/90 backdrop-blur-md border-b border-stone-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Left: Wordmark & Dynamic Trip Badge -->
-      <div class="flex items-center space-x-3 sm:space-x-4">
-        <a href="?trip=Azores%20PT" class="font-extrabold text-lg sm:text-xl tracking-tight uppercase text-white hover:text-amber-300 transition">
-          FERNANDES
-        </a>
-        <span class="text-stone-700">•</span>
-        <!-- Trip Switcher Pills (auto-generated from tripRegistry) -->
-        <nav id="trip-nav" class="flex items-center space-x-1.5 text-xs font-mono overflow-x-auto max-w-[55vw] sm:max-w-none"></nav>
+    <!-- ============================================================= -->
+    <!-- VIEW 1: TRIP WELCOME / ENTRY CARD (like Screenshot 1)         -->
+    <!-- ============================================================= -->
+    <section id="welcome-view" hidden class="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 relative">
+      <!-- Top-right theme switcher on welcome card -->
+      <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+        <button type="button" class="theme-toggle-btn btn-secondary p-2.5 rounded-full transition shadow-sm" aria-label="Toggle color theme" title="Switch Light / Dark theme">
+          <span class="theme-icon-sun items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </span>
+          <span class="theme-icon-moon items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </span>
+        </button>
       </div>
 
-      <!-- Right: Action Controls -->
-      <div class="flex items-center space-x-2 sm:space-x-3">
-        <!-- Soundtrack Pill -->
-        <button id="soundtrack-btn" class="flex items-center space-x-2 text-xs font-medium py-1.5 px-3 rounded-full border border-stone-800 hover:border-amber-400/60 bg-stone-900/80 text-stone-300 hover:text-white transition" title="Toggle Soundtrack">
-          <div id="soundtrack-bars" class="flex items-end space-x-0.5 h-3.5 w-3.5">
-            <span class="w-[2px] bg-amber-400 rounded-full h-1"></span>
-            <span class="w-[2px] bg-amber-400 rounded-full h-2.5"></span>
-            <span class="w-[2px] bg-amber-400 rounded-full h-1.5"></span>
+      <div class="theme-surface border rounded-[2rem] w-full max-w-md p-6 sm:p-9 text-center">
+        <!-- Brand eyebrow -->
+        <p class="text-[11px] font-mono uppercase tracking-[0.22em] theme-text-muted mb-5">
+          Fernandes Travel Archive
+        </p>
+
+        <!-- Cover Photo -->
+        <div class="w-56 h-56 sm:w-64 sm:h-64 mx-auto rounded-2xl overflow-hidden theme-surface-soft border theme-border mb-6 shadow-md">
+          <img id="welcome-cover-img" src="" alt="Trip cover photo" fetchpriority="high" class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Serif Trip Title -->
+        <h1 id="welcome-title" class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight theme-text leading-snug mb-2">
+          Morocco
+        </h1>
+
+        <!-- Country Flag -->
+        <div id="welcome-flag" class="text-2xl mb-3" aria-hidden="true">🇲🇦</div>
+
+        <!-- Date / Subtitle & Photo Count -->
+        <div class="flex items-center justify-center gap-2 text-xs sm:text-sm theme-text-secondary mb-1.5">
+          <svg class="w-4 h-4 shrink-0 opacity-75" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span id="welcome-dates">Honeymoon 2012</span>
+        </div>
+        <p id="welcome-count" class="text-xs font-mono theme-text-muted mb-7">
+          105 photos
+        </p>
+
+        <!-- Primary & Secondary Pill Actions -->
+        <div class="flex flex-col items-center gap-3">
+          <button id="welcome-enter-btn" type="button" class="btn-primary w-56 py-3.5 px-6 rounded-full text-sm font-semibold tracking-wide transition shadow-md flex items-center justify-center gap-2">
+            <span>Enter</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button id="welcome-back-btn" type="button" class="btn-secondary w-64 py-3 px-6 rounded-full text-xs font-medium tracking-wide transition flex items-center justify-center gap-2">
+            <span aria-hidden="true">←</span>
+            <span>Back to Trips</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- VIEW 2: ALL TRIPS HUB                                         -->
+    <!-- ============================================================= -->
+    <section id="trips-view" hidden class="flex-1 flex flex-col">
+      <header class="sticky top-0 z-40 theme-header backdrop-blur-md border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight uppercase theme-text">FERNANDES</span>
+            <span class="theme-text-muted">•</span>
+            <span class="text-xs font-mono uppercase tracking-wider theme-text-secondary">All Trips</span>
           </div>
-          <span id="soundtrack-label" class="hidden xs:inline">Soundtrack</span>
-        </button>
+          <button type="button" class="theme-toggle-btn btn-secondary p-2 rounded-full transition" aria-label="Toggle color theme" title="Switch Light / Dark theme">
+            <span class="theme-icon-sun items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </span>
+            <span class="theme-icon-moon items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </span>
+          </button>
+        </div>
+      </header>
 
-        <!-- Slideshow Trigger -->
-        <button id="header-slideshow-btn" class="flex items-center space-x-1.5 text-xs font-semibold py-1.5 px-3.5 rounded-full bg-white text-stone-950 hover:bg-amber-300 transition shadow-sm">
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <span class="hidden sm:inline">Slideshow</span>
-        </button>
+      <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 pb-20">
+        <div class="text-center mb-10">
+          <p class="text-xs font-mono uppercase tracking-[0.2em] theme-text-muted mb-2">Travel Map Collection</p>
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold theme-text mb-3">Our Journeys</h1>
+          <p class="text-sm theme-text-secondary max-w-md mx-auto">
+            Select a destination to explore its photo journal, play its soundtrack, create a highlight video, or add new memories.
+          </p>
+        </div>
+
+        <div id="trips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Trip cover cards injected dynamically -->
+        </div>
       </div>
+    </section>
 
+    <!-- ============================================================= -->
+    <!-- VIEW 3: ALBUM GALLERY VIEW (like Screenshot 2)                -->
+    <!-- ============================================================= -->
+    <div id="album-view" hidden class="flex-1 flex flex-col">
+      <!-- Sticky Top Navigation Bar -->
+      <header class="sticky top-0 z-40 theme-header backdrop-blur-md border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <!-- Left: Back to Trips + Quick Switcher -->
+          <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
+            <button id="album-back-trips-btn" type="button" class="shrink-0 flex items-center gap-1.5 text-xs sm:text-sm font-medium theme-text-secondary hover:opacity-80 transition py-1.5 pr-2">
+              <span aria-hidden="true">←</span>
+              <span>All trips</span>
+            </button>
+            <span class="theme-text-muted hidden md:inline">•</span>
+            <nav id="trip-nav" class="hidden md:flex items-center space-x-1.5 text-xs font-mono overflow-x-auto"></nav>
+          </div>
+
+          <!-- Right: Theme Toggle, Soundtrack & Slideshow -->
+          <div class="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
+            <button type="button" class="theme-toggle-btn btn-secondary p-2 rounded-full transition" aria-label="Toggle color theme" title="Switch Light / Dark theme">
+              <span class="theme-icon-sun items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              </span>
+              <span class="theme-icon-moon items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+              </span>
+            </button>
+
+            <button id="soundtrack-btn" type="button" class="btn-secondary flex items-center space-x-1.5 text-xs font-medium py-1.5 px-3 rounded-full transition" title="Toggle Soundtrack">
+              <div id="soundtrack-bars" class="flex items-end space-x-0.5 h-3.5 w-3.5">
+                <span class="eq-bar w-[2px] rounded-full h-1"></span>
+                <span class="eq-bar w-[2px] rounded-full h-2.5"></span>
+                <span class="eq-bar w-[2px] rounded-full h-1.5"></span>
+              </div>
+              <span id="soundtrack-label" class="hidden sm:inline">Music</span>
+            </button>
+
+            <button id="header-slideshow-btn" type="button" class="btn-primary flex items-center space-x-1.5 text-xs font-semibold py-1.5 px-3.5 rounded-full transition shadow-sm">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>Slideshow</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Editorial Album Header + Action Toolbar (Screenshot 2 style) -->
+      <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 pb-6 sm:pt-12 sm:pb-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b theme-border">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span id="trip-flag" class="text-2xl" aria-hidden="true">🇲🇦</span>
+              <span id="trip-subtitle" class="text-xs font-mono uppercase tracking-widest theme-text-secondary">Honeymoon 2012</span>
+            </div>
+            <h1 id="trip-title" class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight theme-text mb-2">
+              Morocco
+            </h1>
+            <p id="trip-count" class="text-xs sm:text-sm font-mono theme-text-muted">
+              105 photos • Tap any photo to expand
+            </p>
+          </div>
+
+          <!-- Action Buttons: Share, Make a Video, + Add Photos -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="share-btn" type="button" class="btn-secondary flex items-center gap-2 text-xs sm:text-sm font-medium py-2 px-4 rounded-xl transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              <span>Share</span>
+            </button>
+
+            <button id="make-video-btn" type="button" class="btn-secondary flex items-center gap-2 text-xs sm:text-sm font-medium py-2 px-4 rounded-xl transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Make a video</span>
+            </button>
+
+            <button id="add-photos-btn" type="button" class="btn-primary flex items-center gap-2 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Add photos</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gallery Grid -->
+      <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-24 flex-1">
+        <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+          <!-- Photos injected dynamically -->
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="border-t theme-border py-10 text-center text-xs theme-text-muted font-mono">
+        <p class="uppercase tracking-widest theme-text-secondary mb-1">FERNANDES TRAVEL ARCHIVE</p>
+        <p>Live synced with Cloudflare R2.</p>
+      </footer>
     </div>
-  </header>
-
-  <!-- Editorial Hero Section -->
-  <header class="max-w-5xl mx-auto px-4 pt-12 pb-8 sm:pt-20 sm:pb-12 text-center">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-stone-800 bg-stone-900/60 text-[11px] font-mono tracking-widest uppercase text-amber-400/90 mb-4">
-      <span>Travel Photography</span>
-      <span class="text-stone-600">/</span>
-      <span id="trip-subtitle">Expedition Archive</span>
-    </div>
-
-    <!-- Dynamic <h1> Header Text set via decodeURIComponent(tripSlug) -->
-    <h1 id="trip-title" class="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-tight text-white mb-4">
-      Azores, Portugal
-    </h1>
-
-    <p id="trip-count" class="text-stone-400 text-xs sm:text-sm tracking-wider uppercase font-mono max-w-xl mx-auto">
-      Tap any photo to view full screen
-    </p>
-  </header>
-
-  <!-- Gallery Grid -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-    <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-      <!-- Photos injected dynamically via script -->
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-stone-900 bg-stone-950 py-12 text-center text-xs text-stone-500 font-mono">
-    <p class="uppercase tracking-widest text-stone-400 mb-1">FERNANDES PHOTOGRAPHY</p>
-    <p>High-resolution travel visual chronicles.</p>
-  </footer>
 
   </div><!-- /#page-shell -->
 
-  <!-- Fullscreen Lightbox Overlay (zero top-layer conflicts with native fullscreen) -->
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10002] px-4 py-2.5 rounded-full text-xs font-medium shadow-xl pointer-events-none opacity-0 transition-opacity duration-200 btn-primary">
+    Link copied!
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL 1: ADD PHOTOS (Collaborative Family Upload to R2)       -->
+  <!-- ============================================================= -->
+  <div id="upload-modal" role="dialog" aria-modal="true" aria-label="Add photos to album" hidden class="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-surface border rounded-2xl w-full max-w-lg p-6 sm:p-7 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b theme-border">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-wider theme-text-muted">Family Contributor Upload</p>
+          <h2 id="upload-modal-title" class="font-serif text-xl sm:text-2xl font-semibold theme-text">Add photos to Morocco</h2>
+        </div>
+        <button id="upload-close-btn" type="button" class="btn-secondary p-2 rounded-full" aria-label="Close upload dialog">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="py-5 space-y-4">
+        <!-- Passcode field -->
+        <div>
+          <label for="upload-passcode" class="block text-xs font-semibold uppercase tracking-wider theme-text-secondary mb-1.5">
+            Family Passcode
+          </label>
+          <input id="upload-passcode" type="password" autocomplete="current-password" placeholder="Enter family passcode (saved on this device)" class="w-full px-3.5 py-2.5 rounded-xl theme-surface-soft border theme-border theme-text text-sm focus:outline-none" />
+          <p class="text-[11px] theme-text-muted mt-1">Once entered, this device remembers it automatically.</p>
+        </div>
+
+        <!-- Photo File Picker -->
+        <div>
+          <label for="upload-file-input" class="block text-xs font-semibold uppercase tracking-wider theme-text-secondary mb-1.5">
+            Select Photos (Auto-optimized for fast loading)
+          </label>
+          <label for="upload-file-input" class="block w-full border-2 border-dashed theme-border rounded-xl p-6 text-center cursor-pointer theme-surface-soft hover:opacity-90 transition">
+            <svg class="w-8 h-8 mx-auto theme-text-muted mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span id="upload-file-summary" class="text-sm font-medium theme-text block">Tap to choose photos from your library</span>
+            <span class="text-xs theme-text-muted mt-1 block">JPG, PNG, WebP, or HEIC (resized to 2048px before upload)</span>
+          </label>
+          <input id="upload-file-input" type="file" accept="image/*" multiple class="sr-only" />
+        </div>
+
+        <!-- Progress Status -->
+        <div id="upload-status-box" hidden class="space-y-2 pt-1">
+          <div class="flex items-center justify-between text-xs font-mono theme-text-secondary">
+            <span id="upload-status-text">Preparing...</span>
+            <span id="upload-status-pct">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full theme-surface-soft overflow-hidden">
+            <div id="upload-progress-bar" class="h-full btn-primary transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <p id="upload-error" hidden class="text-xs text-red-500 font-medium"></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t theme-border">
+        <button id="upload-cancel-btn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">Cancel</button>
+        <button id="upload-submit-btn" type="button" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm disabled:opacity-50">Upload Photos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL 2: MAKE A VIDEO (In-Browser Highlight Reel + Music)     -->
+  <!-- ============================================================= -->
+  <div id="video-modal" role="dialog" aria-modal="true" aria-label="Make a highlight video" hidden class="fixed inset-0 z-[10000] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-surface border rounded-2xl w-full max-w-xl p-6 sm:p-7 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b theme-border">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-wider theme-text-muted">Highlight Video Studio</p>
+          <h2 id="video-modal-title" class="font-serif text-xl sm:text-2xl font-semibold theme-text">Make a Video</h2>
+        </div>
+        <button id="video-close-btn" type="button" class="btn-secondary p-2 rounded-full" aria-label="Close video studio">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Video Options -->
+      <div id="video-options" class="py-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="video-aspect" class="block text-xs font-semibold uppercase tracking-wider theme-text-secondary mb-1.5">Format</label>
+            <select id="video-aspect" class="w-full px-3 py-2.5 rounded-xl theme-surface-soft border theme-border theme-text text-sm">
+              <option value="portrait">9:16 Vertical (Stories / Texts)</option>
+              <option value="landscape" selected>16:9 Widescreen (TV / Share)</option>
+              <option value="square">1:1 Square (Instagram)</option>
+            </select>
+          </div>
+          <div>
+            <label for="video-count" class="block text-xs font-semibold uppercase tracking-wider theme-text-secondary mb-1.5">Photos to Include</label>
+            <select id="video-count" class="w-full px-3 py-2.5 rounded-xl theme-surface-soft border theme-border theme-text text-sm">
+              <option value="10">10 Highlights (~28 sec)</option>
+              <option value="20" selected>20 Highlights (~54 sec)</option>
+              <option value="35">35 Highlights (~95 sec)</option>
+              <option value="all">All Photos in Album</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
+          <div>
+            <label for="video-pace" class="block text-xs font-semibold uppercase tracking-wider theme-text-secondary mb-1.5">Slide Pace</label>
+            <select id="video-pace" class="w-full px-3 py-2.5 rounded-xl theme-surface-soft border theme-border theme-text text-sm">
+              <option value="2400" selected>Upbeat (2.4s / photo)</option>
+              <option value="3500">Cinematic (3.5s / photo)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2.5 pt-4 sm:pt-5 cursor-pointer select-none text-sm theme-text">
+            <input id="video-include-music" type="checkbox" checked class="w-4 h-4 accent-emerald-700" />
+            <span>Include album soundtrack</span>
+          </label>
+        </div>
+
+        <p class="text-xs theme-text-muted leading-relaxed">
+          Renders right in your browser with a title card, Ken Burns animations, crossfades, and your album's soundtrack mixed in. Keep this tab open while recording.
+        </p>
+      </div>
+
+      <!-- Live Rendering Canvas & Progress -->
+      <div id="video-rendering-box" hidden class="py-4 space-y-3">
+        <div class="w-full rounded-xl overflow-hidden bg-black flex items-center justify-center max-h-[42dvh]">
+          <canvas id="video-canvas" class="max-h-[42dvh] max-w-full object-contain"></canvas>
+        </div>
+        <div class="flex items-center justify-between text-xs font-mono theme-text-secondary">
+          <span id="video-render-status">Preparing photos & soundtrack...</span>
+          <span id="video-render-pct">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full theme-surface-soft overflow-hidden">
+          <div id="video-progress-bar" class="h-full btn-primary transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Finished Video Preview & Download/Share -->
+      <div id="video-result-box" hidden class="py-4 space-y-4">
+        <video id="video-preview" controls playsinline class="w-full max-h-[46dvh] rounded-xl bg-black"></video>
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <button id="video-remake-btn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-medium">Create Another</button>
+          <div class="flex items-center gap-2">
+            <button id="video-share-btn" type="button" hidden class="btn-secondary px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">Share Video</button>
+            <a id="video-download-link" download="travel-video.mp4" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-1.5">
+              <span>Download Video</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p id="video-error" hidden class="text-xs text-red-500 font-medium pb-3"></p>
+
+      <div id="video-footer-actions" class="flex items-center justify-end gap-2.5 pt-3 border-t theme-border">
+        <button id="video-cancel-btn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs sm:text-sm font-medium">Cancel</button>
+        <button id="video-start-btn" type="button" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm">Create Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- FULLSCREEN LIGHTBOX & MULTI-PHOTO / 3D CAROUSEL SLIDESHOW     -->
+  <!-- ============================================================= -->
   <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden class="fixed inset-0 w-screen h-[100dvh] bg-black text-stone-100 z-[9999]">
     <div id="lb-shell" class="relative w-full h-full flex flex-col justify-between p-3 sm:p-6 select-none bg-stone-950/98 backdrop-blur-xl">
 
       <!-- Modal Top Header -->
       <div id="lb-header" class="lb-chrome relative z-30 flex items-center justify-between pb-2 border-b border-stone-800">
-        <!-- Photo Counter & Filename -->
         <div class="flex items-center space-x-3">
           <span id="lb-counter" class="text-xs font-mono tracking-wider px-2.5 py-1 rounded-md bg-stone-900/90 border border-stone-800 text-amber-300">
             01 / 81
           </span>
           <span id="lb-filename" class="text-xs font-mono text-stone-300 truncate max-w-[140px] sm:max-w-xs">
-            1-DSCF1928.jpg
+            photo.jpg
           </span>
         </div>
 
-        <!-- Slideshow Controls, Fullscreen & Close Button -->
         <div class="flex items-center space-x-2">
-          <button id="lb-slideshow-toggle" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-xs font-medium uppercase tracking-wider text-stone-200 hover:text-white transition">
+          <button id="lb-slideshow-toggle" type="button" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-xs font-medium uppercase tracking-wider text-stone-200 hover:text-white transition">
             <svg id="lb-slideshow-icon" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <span id="lb-slideshow-label" class="hidden sm:inline">Slideshow</span>
           </button>
 
-          <button id="lb-fullscreen-btn" class="p-2 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-white transition" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+          <button id="lb-fullscreen-btn" type="button" class="p-2 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-white transition" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
             <svg id="lb-fullscreen-icon" class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
           </button>
 
-          <button id="lb-close-btn" class="p-2 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-white transition" title="Close (Esc)" aria-label="Close">
+          <button id="lb-close-btn" type="button" class="p-2 rounded-full bg-stone-900/90 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-white transition" title="Close (Esc)" aria-label="Close">
             <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -342,57 +691,49 @@
         <div id="lb-progress-bar" class="h-full bg-amber-400 w-0"></div>
       </div>
 
-      <!-- Center Image Viewing Stage (Supports Single + Multi-Photo Collages + 3D Carousel) -->
+      <!-- Center Image Viewing Stage -->
       <div id="lb-stage" class="relative flex-1 flex items-center justify-center min-h-0 w-full overflow-hidden my-auto cursor-pointer" title="Click to advance">
-        
-        <!-- Loading Spinner -->
         <div id="lb-spinner" class="absolute z-10 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-150">
           <div class="w-9 h-9 border-2 border-stone-700 border-t-amber-400 rounded-full animate-spin"></div>
         </div>
 
-        <!-- Previous Button (Hidden immediately during slideshow playback) -->
-        <button id="lb-prev-btn" aria-label="Previous photograph" class="lb-nav-arrow lb-chrome absolute left-2 sm:left-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
+        <button id="lb-prev-btn" type="button" aria-label="Previous photograph" class="lb-nav-arrow lb-chrome absolute left-2 sm:left-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
 
-        <!-- Dynamic Scene Mount (Zero Stacking Guaranteed) -->
         <div id="lb-scene-mount" class="relative w-full h-full flex items-center justify-center overflow-hidden select-none"></div>
 
-        <!-- Next Button (Hidden immediately during slideshow playback) -->
-        <button id="lb-next-btn" aria-label="Next photograph" class="lb-nav-arrow lb-chrome absolute right-2 sm:right-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
+        <button id="lb-next-btn" type="button" aria-label="Next photograph" class="lb-nav-arrow lb-chrome absolute right-2 sm:right-6 z-20 p-3 rounded-full bg-black/60 hover:bg-black/90 border border-stone-800 text-stone-300 hover:text-white transition duration-200 hover:scale-110 active:scale-95 shadow-xl backdrop-blur-md">
           <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </button>
-
       </div>
 
-      <!-- Bottom Hint Bar -->
       <div id="lb-footer" class="lb-chrome relative z-30 pt-2 border-t border-stone-800 text-center text-[11px] text-stone-500 font-mono">
         <span class="hidden sm:inline">Arrow Keys ← → Navigate • Space: Slideshow • F: Fullscreen • </span>Click photo to advance • Swipe on mobile
       </div>
-
     </div>
   </div>
 
   <!-- HTML5 Background Audio (src set dynamically per trip) -->
   <audio id="soundtrack-audio" preload="auto" loop></audio>
 
-  <!-- Application Logic -->
   <script>
     // -------------------------------------------------------------
-    // Configuration & Photo Registry
+    // 1. Configuration, API Endpoints & Trip Metadata
     // -------------------------------------------------------------
     const R2_BUCKET_URL = "https://pub-fc0bf7fe0db244c695384fd77eeac1ca.r2.dev";
+    const API_BASE_URL = "https://travel-map-api.rferna04.workers.dev";
+    const DEFAULT_SOUNDTRACK = "soundtrack.mp3";
 
-    // Optional display metadata per trip folder
     const tripMeta = {
-      "Azores PT": { label: "Azores", subtitle: "Expedition Archive" },
-      "Barcelona": { label: "Barcelona", subtitle: "Expedition Archive" },
-      "Cruise": { label: "Cruise", subtitle: "Summer 2026" },
-      "Morocco": { label: "Morocco", subtitle: "Honeymoon 2012" },
-      "Poland": { label: "Poland", subtitle: "Summer 2026" }
+      "Azores PT": { label: "Azores", title: "Azores, Portugal", flag: "🇵🇹", subtitle: "Island Expedition" },
+      "Barcelona": { label: "Barcelona", title: "Barcelona, Spain", flag: "🇪🇸", subtitle: "Mediterranean Archive" },
+      "Cruise":    { label: "Cruise",    title: "Summer Cruise",    flag: "🚢", subtitle: "Summer 2026" },
+      "Morocco":   { label: "Morocco",   title: "Morocco",          flag: "🇲🇦", subtitle: "Honeymoon 2012" },
+      "Poland":    { label: "Poland",    title: "Poland",           flag: "🇵🇱", subtitle: "Summer 2026" }
     };
 
-    // Trip photo registry (auto-updated by `node sync-r2.mjs`)
+    // Embedded fallback registry (kept fresh by `node sync-r2.mjs` and live-updated by Worker `/api/trips`)
     // <TRIP_REGISTRY_START>
     const tripRegistry = {
       "Azores PT": [
@@ -1016,48 +1357,977 @@
     };
     // <TRIP_REGISTRY_END>
 
-    // Robust case-insensitive dynamic trip routing from ?trip= URL parameter
-    const urlParams = new URLSearchParams(window.location.search);
-    const rawSlug = (urlParams.get('trip') || 'Azores PT').trim();
-    const tripSlugs = Object.keys(tripRegistry);
-    const matchedSlug = tripSlugs.find((k) => k.toLowerCase() === rawSlug.toLowerCase());
-    const tripSlug = matchedSlug || tripSlugs[0] || 'Azores PT';
-    const currentMeta = tripMeta[tripSlug] || {};
+    // -------------------------------------------------------------
+    // 2. Two-State Light/Dark Theme Toggle (Modern Web Guidance)
+    // -------------------------------------------------------------
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const systemDarkMql = window.matchMedia('(prefers-color-scheme: dark)');
 
-    // Format title & subtitle dynamically
-    const formattedTitle = decodeURIComponent(tripSlug);
-    document.getElementById('trip-title').textContent = formattedTitle;
-    document.getElementById('trip-subtitle').textContent = currentMeta.subtitle || 'Expedition Archive';
-    document.title = `${formattedTitle} — Travel Photography`;
+    function applyColorScheme(value) {
+      colorSchemeMeta.content = value || 'light dark';
+    }
 
-    // Build dynamic trip switcher pills from tripRegistry
-    const tripNavEl = document.getElementById('trip-nav');
-    tripSlugs.forEach((slug) => {
-      const pill = document.createElement('a');
-      pill.href = `?trip=${encodeURIComponent(slug)}`;
-      pill.textContent = (tripMeta[slug] && tripMeta[slug].label) || slug;
-      pill.className = "shrink-0 px-2.5 py-1 rounded-full border transition " + (
-        slug === tripSlug
-          ? "border-amber-400 text-amber-300 bg-amber-950/30"
-          : "border-stone-800 hover:border-stone-600 text-stone-400 hover:text-white"
-      );
-      tripNavEl.appendChild(pill);
+    function toggleColorScheme() {
+      let stored = null;
+      try { stored = localStorage.getItem('color-scheme'); } catch (e) {}
+      const systemScheme = systemDarkMql.matches ? 'dark' : 'light';
+      const currentRendered = (stored === 'light' || stored === 'dark') ? stored : systemScheme;
+      const target = currentRendered === 'dark' ? 'light' : 'dark';
+
+      if (target === systemScheme) {
+        try { localStorage.removeItem('color-scheme'); } catch (e) {}
+        applyColorScheme('light dark');
+      } else {
+        try { localStorage.setItem('color-scheme', target); } catch (e) {}
+        applyColorScheme(target);
+      }
+    }
+
+    document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', toggleColorScheme);
     });
 
-    const photos = tripRegistry[tripSlug] || [];
-    const galleryEl = document.getElementById('gallery');
-    document.getElementById('trip-count').textContent = `${photos.length} curated photographs • Tap any photo to view full screen`;
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'color-scheme') {
+        applyColorScheme(e.newValue ?? 'light dark');
+      }
+    });
 
-    // State Variables
+    // -------------------------------------------------------------
+    // 3. Routing & View State (Welcome Card <-> All Trips <-> Album)
+    // -------------------------------------------------------------
+    const welcomeView = document.getElementById('welcome-view');
+    const tripsView = document.getElementById('trips-view');
+    const albumView = document.getElementById('album-view');
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('opacity-0'), 2400);
+    }
+
+    function resolveSlug(raw) {
+      const slugs = Object.keys(tripRegistry);
+      if (!raw) return null;
+      const trimmed = raw.trim().toLowerCase();
+      return slugs.find((k) => k.toLowerCase() === trimmed) || null;
+    }
+
+    let activeView = 'trips'; // 'welcome' | 'trips' | 'album'
+    let tripSlug = 'Azores PT';
+    let photos = [];
+
+    function getMeta(slug) {
+      const m = tripMeta[slug] || {};
+      return {
+        label: m.label || slug,
+        title: m.title || slug,
+        flag: m.flag || '🌍',
+        subtitle: m.subtitle || 'Travel Archive',
+        audio: m.audio || null
+      };
+    }
+
+    function r2PhotoUrl(slug, fileName) {
+      return `${R2_BUCKET_URL}/${encodeURIComponent(slug)}/${encodeURIComponent(fileName)}`;
+    }
+
+    function workerCorsMediaUrl(slug, fileName) {
+      return `${API_BASE_URL}/media/${encodeURIComponent(slug)}/${encodeURIComponent(fileName)}`;
+    }
+
+    function resolveSoundtrackForTrip(slug) {
+      const meta = getMeta(slug);
+      if (meta.audio) return meta.audio;
+      const entry = tripAudio[slug];
+      if (!entry) return DEFAULT_SOUNDTRACK;
+      if (typeof entry === 'string') {
+        return `${R2_BUCKET_URL}/${encodeURIComponent(slug)}/${encodeURIComponent(entry)}`;
+      }
+      return `${R2_BUCKET_URL}/${encodeURIComponent(slug)}/${encodeURIComponent(entry.file)}?v=${encodeURIComponent(entry.v)}`;
+    }
+
+    function resolveCorsSoundtrackForTrip(slug) {
+      const entry = tripAudio[slug];
+      if (!entry) return DEFAULT_SOUNDTRACK;
+      const file = typeof entry === 'string' ? entry : entry.file;
+      const v = typeof entry === 'string' ? '1' : entry.v;
+      return `${API_BASE_URL}/media/${encodeURIComponent(slug)}/${encodeURIComponent(file)}?v=${encodeURIComponent(v)}`;
+    }
+
+    function syncUrlState(view, slug, replace = false) {
+      const next = new URL(window.location.href);
+      next.search = '';
+      if (view === 'trips') {
+        next.searchParams.set('view', 'trips');
+      } else if (view === 'welcome') {
+        next.searchParams.set('trip', slug);
+      } else if (view === 'album') {
+        next.searchParams.set('trip', slug);
+        next.searchParams.set('view', 'album');
+      }
+      const method = replace ? 'replaceState' : 'pushState';
+      window.history[method]({ view, slug }, '', next.toString());
+    }
+
+    function showView(view, slug, options = {}) {
+      activeView = view;
+      const slugs = Object.keys(tripRegistry);
+      if (slug && tripRegistry[slug]) {
+        tripSlug = slug;
+      } else if (!tripRegistry[tripSlug] && slugs.length > 0) {
+        tripSlug = slugs[0];
+      }
+
+      welcomeView.hidden = view !== 'welcome';
+      tripsView.hidden = view !== 'trips';
+      albumView.hidden = view !== 'album';
+
+      if (!options.skipHistory) {
+        syncUrlState(view, tripSlug, Boolean(options.replaceHistory));
+      }
+
+      if (view === 'welcome') {
+        renderWelcomeCard(tripSlug);
+      } else if (view === 'trips') {
+        renderAllTripsHub();
+      } else if (view === 'album') {
+        renderAlbumPage(tripSlug);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // -------------------------------------------------------------
+    // 4. Render Welcome Card, All Trips Hub & Album Gallery
+    // -------------------------------------------------------------
+    function renderWelcomeCard(slug) {
+      const meta = getMeta(slug);
+      const list = tripRegistry[slug] || [];
+      document.title = `${meta.title} — Travel Memories`;
+      document.getElementById('welcome-title').textContent = meta.title;
+      document.getElementById('welcome-flag').textContent = meta.flag;
+      document.getElementById('welcome-dates').textContent = meta.subtitle;
+      document.getElementById('welcome-count').textContent = `${list.length} photos`;
+
+      const coverImg = document.getElementById('welcome-cover-img');
+      if (list.length > 0) {
+        coverImg.src = r2PhotoUrl(slug, list[0]);
+        coverImg.alt = `${meta.title} cover photo`;
+      }
+
+      loadTripAudio(slug, false);
+    }
+
+    function renderAllTripsHub() {
+      document.title = "Our Journeys — Fernandes Travel Archive";
+      const grid = document.getElementById('trips-grid');
+      grid.replaceChildren();
+
+      const slugs = Object.keys(tripRegistry);
+      slugs.forEach((slug, i) => {
+        const meta = getMeta(slug);
+        const list = tripRegistry[slug] || [];
+        const cover = list.length > 0 ? r2PhotoUrl(slug, list[0]) : '';
+
+        const card = document.createElement('article');
+        card.className = "group theme-surface border rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300 hover:-translate-y-1 flex flex-col";
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = "aspect-[4/3] w-full overflow-hidden theme-surface-soft relative";
+        if (cover) {
+          const img = document.createElement('img');
+          img.src = cover;
+          img.alt = meta.title;
+          img.className = "w-full h-full object-cover transition duration-500 group-hover:scale-105";
+          if (i === 0) img.setAttribute('fetchpriority', 'high');
+          else img.loading = 'lazy';
+          mediaWrap.appendChild(img);
+        }
+
+        const flagBadge = document.createElement('span');
+        flagBadge.className = "absolute top-3 left-3 text-lg px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md";
+        flagBadge.textContent = meta.flag;
+        mediaWrap.appendChild(flagBadge);
+
+        const body = document.createElement('div');
+        body.className = "p-5 flex items-center justify-between gap-3";
+
+        const info = document.createElement('div');
+        const h2 = document.createElement('h2');
+        h2.className = "font-serif text-xl font-semibold theme-text";
+        h2.textContent = meta.title;
+        const sub = document.createElement('p');
+        sub.className = "text-xs font-mono theme-text-muted mt-1";
+        sub.textContent = `${meta.subtitle} • ${list.length} photos`;
+        info.appendChild(h2);
+        info.appendChild(sub);
+
+        const arrow = document.createElement('span');
+        arrow.className = "btn-secondary w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-sm transition group-hover:translate-x-0.5";
+        arrow.textContent = "→";
+
+        body.appendChild(info);
+        body.appendChild(arrow);
+        card.appendChild(mediaWrap);
+        card.appendChild(body);
+
+        const openThisTrip = () => showView('welcome', slug);
+        card.addEventListener('click', openThisTrip);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openThisTrip();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAlbumPage(slug) {
+      const meta = getMeta(slug);
+      photos = tripRegistry[slug] || [];
+
+      document.title = `${meta.title} — Travel Photography`;
+      document.getElementById('trip-flag').textContent = meta.flag;
+      document.getElementById('trip-subtitle').textContent = meta.subtitle;
+      document.getElementById('trip-title').textContent = meta.title;
+      document.getElementById('trip-count').textContent = `${photos.length} curated photographs • Tap any photo to expand`;
+
+      // Render top quick-switcher pills
+      const tripNavEl = document.getElementById('trip-nav');
+      tripNavEl.replaceChildren();
+      Object.keys(tripRegistry).forEach((s) => {
+        const m = getMeta(s);
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.textContent = m.label;
+        pill.className = "shrink-0 px-2.5 py-1 rounded-full border theme-border transition text-xs " + (
+          s === slug ? "pill-active font-semibold" : "theme-text-secondary hover:opacity-80"
+        );
+        pill.addEventListener('click', () => {
+          showView('album', s);
+          if (!userPausedAudio && soundtrackAudio.paused) {
+            soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => {});
+          }
+        });
+        tripNavEl.appendChild(pill);
+      });
+
+      // Render photo grid
+      const galleryEl = document.getElementById('gallery');
+      galleryEl.replaceChildren();
+
+      photos.forEach((fileName, index) => {
+        const fullUrl = r2PhotoUrl(slug, fileName);
+
+        const card = document.createElement('div');
+        card.className = "group relative aspect-square overflow-hidden rounded-xl theme-surface-soft border theme-border cursor-pointer shadow-sm hover:opacity-95 transition focus:outline-none focus:ring-2";
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `View ${fileName}`);
+
+        const img = document.createElement('img');
+        img.src = fullUrl;
+        img.alt = fileName;
+        img.className = "w-full h-full object-cover transition duration-300 group-hover:scale-105 block";
+        if (index === 0) img.setAttribute('fetchpriority', 'high');
+        else img.loading = "lazy";
+
+        card.appendChild(img);
+        card.addEventListener('click', () => openLightbox(index));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(index);
+          }
+        });
+
+        galleryEl.appendChild(card);
+      });
+
+      loadTripAudio(slug, !userPausedAudio);
+    }
+
+    // Navigation button handlers
+    document.getElementById('welcome-enter-btn').addEventListener('click', () => {
+      userPausedAudio = false;
+      showView('album', tripSlug);
+      // Direct user gesture unlocks soundtrack immediately on iOS Safari & Chrome!
+      soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => {});
+    });
+
+    document.getElementById('welcome-back-btn').addEventListener('click', () => {
+      showView('trips', tripSlug);
+    });
+
+    document.getElementById('album-back-trips-btn').addEventListener('click', () => {
+      showView('trips', tripSlug);
+    });
+
+    window.addEventListener('popstate', () => {
+      initFromUrl(true);
+    });
+
+    // -------------------------------------------------------------
+    // 5. Share Button (Native Web Share API + Copy Link Fallback)
+    // -------------------------------------------------------------
+    document.getElementById('share-btn').addEventListener('click', async () => {
+      const meta = getMeta(tripSlug);
+      const shareUrl = `${window.location.origin}${window.location.pathname}?trip=${encodeURIComponent(tripSlug)}`;
+      const shareData = {
+        title: `${meta.title} — Travel Memories`,
+        text: `Explore our ${meta.title} (${meta.subtitle}) photo album!`,
+        url: shareUrl
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("Album link copied to clipboard!");
+      } catch (e) {
+        window.prompt("Copy album link:", shareUrl);
+      }
+    });
+
+    // -------------------------------------------------------------
+    // 6. Live R2 Sync via Cloudflare Worker (`/api/trips`)
+    // -------------------------------------------------------------
+    async function refreshLiveTripsFromWorker() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/trips`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.trips && Object.keys(data.trips).length > 0) {
+          Object.keys(tripRegistry).forEach((k) => delete tripRegistry[k]);
+          Object.assign(tripRegistry, data.trips);
+        }
+        if (data && data.audio) {
+          Object.keys(tripAudio).forEach((k) => delete tripAudio[k]);
+          Object.assign(tripAudio, data.audio);
+        }
+
+        // Refresh whichever view is active (without resetting open lightbox)
+        if (activeView === 'welcome') renderWelcomeCard(tripSlug);
+        else if (activeView === 'trips') renderAllTripsHub();
+        else if (activeView === 'album') {
+          const prevCount = photos.length;
+          photos = tripRegistry[tripSlug] || [];
+          if (photos.length !== prevCount) {
+            renderAlbumPage(tripSlug);
+          }
+        }
+      } catch (err) {
+        // Gracefully continue using embedded fallback registry
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 7. Collaborative Family Photo Upload (`+ Add Photos`)
+    // -------------------------------------------------------------
+    const uploadModal = document.getElementById('upload-modal');
+    const uploadPasscodeInput = document.getElementById('upload-passcode');
+    const uploadFileInput = document.getElementById('upload-file-input');
+    const uploadFileSummary = document.getElementById('upload-file-summary');
+    const uploadStatusBox = document.getElementById('upload-status-box');
+    const uploadStatusText = document.getElementById('upload-status-text');
+    const uploadStatusPct = document.getElementById('upload-status-pct');
+    const uploadProgressBar = document.getElementById('upload-progress-bar');
+    const uploadError = document.getElementById('upload-error');
+    const uploadSubmitBtn = document.getElementById('upload-submit-btn');
+
+    function openUploadModal() {
+      const meta = getMeta(tripSlug);
+      document.getElementById('upload-modal-title').textContent = `Add photos to ${meta.title}`;
+      try {
+        const saved = localStorage.getItem('travel-map-passcode');
+        if (saved && !uploadPasscodeInput.value) uploadPasscodeInput.value = saved;
+      } catch (e) {}
+      uploadFileInput.value = '';
+      uploadFileSummary.textContent = 'Tap to choose photos from your library';
+      uploadStatusBox.hidden = true;
+      uploadError.hidden = true;
+      uploadSubmitBtn.disabled = false;
+      uploadModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeUploadModal() {
+      uploadModal.hidden = true;
+      document.body.style.overflow = 'auto';
+    }
+
+    document.getElementById('add-photos-btn').addEventListener('click', openUploadModal);
+    document.getElementById('upload-close-btn').addEventListener('click', closeUploadModal);
+    document.getElementById('upload-cancel-btn').addEventListener('click', closeUploadModal);
+    uploadModal.addEventListener('click', (e) => {
+      if (e.target === uploadModal) closeUploadModal();
+    });
+
+    uploadFileInput.addEventListener('change', () => {
+      const count = uploadFileInput.files ? uploadFileInput.files.length : 0;
+      uploadFileSummary.textContent = count > 0
+        ? `${count} photo${count === 1 ? '' : 's'} selected — ready to upload`
+        : 'Tap to choose photos from your library';
+      uploadError.hidden = true;
+    });
+
+    // Optimize image client-side to max 2048px JPEG (~0.6 MB) before uploading to R2
+    async function resizeImageForUpload(file, maxEdge = 2048, quality = 0.82) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(new Error('Image compression failed'))),
+          'image/jpeg',
+          quality
+        );
+      });
+    }
+
+    uploadSubmitBtn.addEventListener('click', async () => {
+      const passcode = uploadPasscodeInput.value.trim();
+      const files = Array.from(uploadFileInput.files || []);
+      uploadError.hidden = true;
+
+      if (!passcode) {
+        uploadError.textContent = "Please enter the family passcode.";
+        uploadError.hidden = false;
+        uploadPasscodeInput.focus();
+        return;
+      }
+      if (files.length === 0) {
+        uploadError.textContent = "Please select at least one photo to upload.";
+        uploadError.hidden = false;
+        return;
+      }
+
+      uploadSubmitBtn.disabled = true;
+      uploadStatusBox.hidden = false;
+      uploadStatusText.textContent = "Verifying passcode...";
+      uploadStatusPct.textContent = "0%";
+      uploadProgressBar.style.width = "0%";
+
+      try {
+        const verifyRes = await fetch(`${API_BASE_URL}/api/verify-passcode`, {
+          method: 'POST',
+          headers: { 'X-Upload-Passcode': passcode }
+        });
+        if (!verifyRes.ok) {
+          throw new Error("Incorrect family passcode. Please try again.");
+        }
+        try { localStorage.setItem('travel-map-passcode', passcode); } catch (e) {}
+
+        const existingCount = (tripRegistry[tripSlug] || []).length;
+        let uploaded = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          uploadStatusText.textContent = `Optimizing & uploading ${i + 1} of ${files.length}...`;
+
+          let payloadBlob = file;
+          let contentType = file.type || 'image/jpeg';
+          let ext = '.jpg';
+
+          try {
+            payloadBlob = await resizeImageForUpload(file, 2048, 0.82);
+            contentType = 'image/jpeg';
+          } catch (resizeErr) {
+            // Fallback to raw file if browser cannot decode bitmap
+            const match = file.name.match(/\.(jpe?g|png|webp|gif)$/i);
+            ext = match ? match[0].toLowerCase() : '.jpg';
+          }
+
+          const cleanBase = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'photo';
+          const seqPrefix = existingCount + i + 1;
+          const targetName = `${seqPrefix}-${cleanBase}-${Date.now().toString(36).slice(-4)}${ext}`;
+
+          const uploadRes = await fetch(
+            `${API_BASE_URL}/api/upload?trip=${encodeURIComponent(tripSlug)}&filename=${encodeURIComponent(targetName)}`,
+            {
+              method: 'POST',
+              headers: {
+                'X-Upload-Passcode': passcode,
+                'Content-Type': contentType
+              },
+              body: payloadBlob
+            }
+          );
+
+          if (!uploadRes.ok) {
+            const errJson = await uploadRes.json().catch(() => ({}));
+            throw new Error(errJson.error || `Upload failed for ${file.name}`);
+          }
+
+          uploaded++;
+          const pct = Math.round((uploaded / files.length) * 100);
+          uploadStatusPct.textContent = `${pct}%`;
+          uploadProgressBar.style.width = `${pct}%`;
+        }
+
+        uploadStatusText.textContent = `Uploaded ${uploaded} photo${uploaded === 1 ? '' : 's'}! Refreshing album...`;
+        await refreshLiveTripsFromWorker();
+        renderAlbumPage(tripSlug);
+        closeUploadModal();
+        showToast(`Added ${uploaded} new photo${uploaded === 1 ? '' : 's'} to ${getMeta(tripSlug).label}!`);
+      } catch (err) {
+        uploadError.textContent = err.message || "Something went wrong uploading your photos.";
+        uploadError.hidden = false;
+        uploadSubmitBtn.disabled = false;
+      }
+    });
+
+    // -------------------------------------------------------------
+    // 8. In-Browser Video Creator (`Make a video` + Album Soundtrack)
+    // -------------------------------------------------------------
+    const videoModal = document.getElementById('video-modal');
+    const videoOptions = document.getElementById('video-options');
+    const videoRenderingBox = document.getElementById('video-rendering-box');
+    const videoResultBox = document.getElementById('video-result-box');
+    const videoFooterActions = document.getElementById('video-footer-actions');
+    const videoCanvas = document.getElementById('video-canvas');
+    const videoRenderStatus = document.getElementById('video-render-status');
+    const videoRenderPct = document.getElementById('video-render-pct');
+    const videoProgressBar = document.getElementById('video-progress-bar');
+    const videoPreview = document.getElementById('video-preview');
+    const videoDownloadLink = document.getElementById('video-download-link');
+    const videoShareBtn = document.getElementById('video-share-btn');
+    const videoError = document.getElementById('video-error');
+    const videoStartBtn = document.getElementById('video-start-btn');
+
+    let isRecordingVideo = false;
+    let cancelVideoFlag = false;
+    let activeVideoBlob = null;
+    let activeVideoUrl = null;
+    let activeVideoExt = 'mp4';
+
+    function resetVideoModalUI() {
+      videoOptions.hidden = false;
+      videoRenderingBox.hidden = true;
+      videoResultBox.hidden = true;
+      videoFooterActions.hidden = false;
+      videoError.hidden = true;
+      videoStartBtn.disabled = false;
+      if (activeVideoUrl) {
+        URL.revokeObjectURL(activeVideoUrl);
+        activeVideoUrl = null;
+      }
+      activeVideoBlob = null;
+    }
+
+    function openVideoModal() {
+      const meta = getMeta(tripSlug);
+      document.getElementById('video-modal-title').textContent = `Make a Video — ${meta.title}`;
+      resetVideoModalUI();
+      videoModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeVideoModal() {
+      if (isRecordingVideo) {
+        cancelVideoFlag = true;
+      }
+      videoModal.hidden = true;
+      document.body.style.overflow = 'auto';
+    }
+
+    document.getElementById('make-video-btn').addEventListener('click', openVideoModal);
+    document.getElementById('video-close-btn').addEventListener('click', closeVideoModal);
+    document.getElementById('video-cancel-btn').addEventListener('click', closeVideoModal);
+    document.getElementById('video-remake-btn').addEventListener('click', resetVideoModalUI);
+
+    function pickVideoMimeType() {
+      const candidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+        { mime: 'video/mp4', ext: 'mp4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+        { mime: 'video/webm', ext: 'webm' }
+      ];
+      if (typeof MediaRecorder === 'undefined') return null;
+      for (const c of candidates) {
+        if (MediaRecorder.isTypeSupported(c.mime)) return c;
+      }
+      return { mime: '', ext: 'webm' };
+    }
+
+    function loadCorsImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`Failed to load ${url}`));
+        img.src = url;
+      });
+    }
+
+    function drawCoverImage(ctx, img, cw, ch, scale, panX, panY, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const imgRatio = img.width / img.height;
+      const canvasRatio = cw / ch;
+      let drawW, drawH;
+      if (imgRatio > canvasRatio) {
+        drawH = ch * scale;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = cw * scale;
+        drawH = drawW / imgRatio;
+      }
+      const x = (cw - drawW) / 2 + panX;
+      const y = (ch - drawH) / 2 + panY;
+      ctx.drawImage(img, x, y, drawW, drawH);
+      ctx.restore();
+    }
+
+    function sampleHighlights(allFiles, limitStr) {
+      if (limitStr === 'all' || allFiles.length <= Number(limitStr)) return [...allFiles];
+      const count = Number(limitStr);
+      const step = (allFiles.length - 1) / Math.max(1, count - 1);
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        out.push(allFiles[Math.round(i * step)]);
+      }
+      return out;
+    }
+
+    videoStartBtn.addEventListener('click', async () => {
+      const mimeChoice = pickVideoMimeType();
+      if (!mimeChoice) {
+        videoError.textContent = "Your browser does not support in-browser video recording. Try Safari, Chrome, or Edge.";
+        videoError.hidden = false;
+        return;
+      }
+
+      const aspect = document.getElementById('video-aspect').value;
+      const countChoice = document.getElementById('video-count').value;
+      const paceMs = Number(document.getElementById('video-pace').value);
+      const includeMusic = document.getElementById('video-include-music').checked;
+
+      const dims = aspect === 'portrait'
+        ? { w: 720, h: 1280 }
+        : aspect === 'square'
+          ? { w: 1080, h: 1080 }
+          : { w: 1280, h: 720 };
+
+      videoCanvas.width = dims.w;
+      videoCanvas.height = dims.h;
+      const ctx = videoCanvas.getContext('2d');
+
+      videoOptions.hidden = true;
+      videoFooterActions.hidden = true;
+      videoRenderingBox.hidden = false;
+      videoError.hidden = true;
+      isRecordingVideo = true;
+      cancelVideoFlag = false;
+
+      let audioCtx = null;
+      let audioSource = null;
+
+      try {
+        const selectedFiles = sampleHighlights(photos, countChoice);
+        const meta = getMeta(tripSlug);
+
+        // 1. Preload images via CORS-enabled Worker proxy
+        const loadedImages = [];
+        for (let i = 0; i < selectedFiles.length; i++) {
+          if (cancelVideoFlag) throw new Error('Cancelled');
+          videoRenderStatus.textContent = `Loading photo ${i + 1} of ${selectedFiles.length}...`;
+          const pct = Math.round(((i + 1) / selectedFiles.length) * 25);
+          videoRenderPct.textContent = `${pct}%`;
+          videoProgressBar.style.width = `${pct}%`;
+          try {
+            const img = await loadCorsImage(workerCorsMediaUrl(tripSlug, selectedFiles[i]));
+            loadedImages.push(img);
+          } catch (e) {}
+        }
+
+        if (loadedImages.length === 0) {
+          throw new Error("Could not load album photos for video rendering.");
+        }
+
+        // 2. Optionally fetch & decode album soundtrack into Web Audio stream
+        const streamTracks = [...videoCanvas.captureStream(30).getVideoTracks()];
+        if (includeMusic) {
+          videoRenderStatus.textContent = "Loading album soundtrack...";
+          try {
+            const audioRes = await fetch(resolveCorsSoundtrackForTrip(tripSlug));
+            if (audioRes.ok) {
+              const arrayBuf = await audioRes.arrayBuffer();
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AudioCtx();
+              const decoded = await audioCtx.decodeAudioData(arrayBuf);
+              const dest = audioCtx.createMediaStreamDestination();
+              const gain = audioCtx.createGain();
+              gain.gain.value = 0.85;
+              audioSource = audioCtx.createBufferSource();
+              audioSource.buffer = decoded;
+              audioSource.loop = true;
+              audioSource.connect(gain);
+              gain.connect(dest);
+              streamTracks.push(...dest.stream.getAudioTracks());
+            }
+          } catch (audioErr) {
+            // Proceed silently with video-only if audio decode fails
+          }
+        }
+
+        const combinedStream = new MediaStream(streamTracks);
+        const chunks = [];
+        const recorder = mimeChoice.mime
+          ? new MediaRecorder(combinedStream, { mimeType: mimeChoice.mime, videoBitsPerSecond: 4_500_000 })
+          : new MediaRecorder(combinedStream);
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const stoppedPromise = new Promise((resolve) => {
+          recorder.onstop = resolve;
+        });
+
+        // Pause background page music while recording so audio doesn't double up
+        if (!soundtrackAudio.paused) {
+          soundtrackAudio.pause();
+          updateAudioUI(false);
+        }
+
+        recorder.start(250);
+        if (audioSource) audioSource.start(0);
+
+        const INTRO_MS = 2400;
+        const OUTRO_MS = 1800;
+        const CROSSFADE_MS = 550;
+        const totalMs = INTRO_MS + loadedImages.length * paceMs + OUTRO_MS;
+        const startTime = performance.now();
+
+        videoRenderStatus.textContent = "Recording animated highlight video...";
+
+        await new Promise((resolve) => {
+          function renderFrame(now) {
+            if (cancelVideoFlag) {
+              resolve();
+              return;
+            }
+            const elapsed = now - startTime;
+            if (elapsed >= totalMs) {
+              resolve();
+              return;
+            }
+
+            const progress = Math.min(1, elapsed / totalMs);
+            const uiPct = 25 + Math.round(progress * 75);
+            videoRenderPct.textContent = `${uiPct}%`;
+            videoProgressBar.style.width = `${uiPct}%`;
+
+            ctx.fillStyle = '#0c0a09';
+            ctx.fillRect(0, 0, dims.w, dims.h);
+
+            if (elapsed < INTRO_MS) {
+              // Intro Title Card over soft darkened cover photo
+              const t = elapsed / INTRO_MS;
+              drawCoverImage(ctx, loadedImages[0], dims.w, dims.h, 1.04 + t * 0.06, 0, 0, 0.42);
+              ctx.fillStyle = 'rgba(0,0,0,0.45)';
+              ctx.fillRect(0, 0, dims.w, dims.h);
+
+              const textAlpha = t < 0.2 ? t / 0.2 : t > 0.85 ? (1 - t) / 0.15 : 1;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, Math.min(1, textAlpha));
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `600 ${Math.round(dims.w * 0.065)}px "Playfair Display", Georgia, serif`;
+              ctx.fillText(meta.title, dims.w / 2, dims.h * 0.48);
+
+              ctx.fillStyle = '#e7e5e4';
+              ctx.font = `500 ${Math.round(dims.w * 0.028)}px "Plus Jakarta Sans", sans-serif`;
+              ctx.fillText(`${meta.flag}  ${meta.subtitle}`, dims.w / 2, dims.h * 0.56);
+              ctx.restore();
+            } else if (elapsed < INTRO_MS + loadedImages.length * paceMs) {
+              // Animated Ken Burns + Crossfade Photo Reel
+              const reelElapsed = elapsed - INTRO_MS;
+              const slideIdx = Math.min(loadedImages.length - 1, Math.floor(reelElapsed / paceMs));
+              const slideTime = reelElapsed - slideIdx * paceMs;
+              const t = Math.min(1, slideTime / paceMs);
+
+              const dir = slideIdx % 4;
+              const scale = dir === 0 ? 1.0 + t * 0.1 : dir === 1 ? 1.1 - t * 0.1 : 1.06;
+              const panX = dir === 2 ? (0.5 - t) * dims.w * 0.05 : dir === 3 ? (t - 0.5) * dims.w * 0.05 : 0;
+
+              // Draw previous slide underneath during crossfade window
+              if (slideTime < CROSSFADE_MS && slideIdx > 0) {
+                const prevImg = loadedImages[slideIdx - 1];
+                drawCoverImage(ctx, prevImg, dims.w, dims.h, 1.08, 0, 0, 1);
+                drawCoverImage(ctx, loadedImages[slideIdx], dims.w, dims.h, scale, panX, 0, slideTime / CROSSFADE_MS);
+              } else {
+                drawCoverImage(ctx, loadedImages[slideIdx], dims.w, dims.h, scale, panX, 0, 1);
+              }
+            } else {
+              // Outro Card
+              const t = (elapsed - INTRO_MS - loadedImages.length * paceMs) / OUTRO_MS;
+              drawCoverImage(ctx, loadedImages[loadedImages.length - 1], dims.w, dims.h, 1.05, 0, 0, Math.max(0.15, 0.45 * (1 - t)));
+              ctx.fillStyle = 'rgba(0,0,0,0.55)';
+              ctx.fillRect(0, 0, dims.w, dims.h);
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `600 ${Math.round(dims.w * 0.045)}px "Playfair Display", Georgia, serif`;
+              ctx.fillText(meta.title, dims.w / 2, dims.h * 0.49);
+              ctx.fillStyle = '#d6d3d1';
+              ctx.font = `500 ${Math.round(dims.w * 0.022)}px "Plus Jakarta Sans", sans-serif`;
+              ctx.fillText("FERNANDES TRAVEL ARCHIVE", dims.w / 2, dims.h * 0.56);
+            }
+
+            requestAnimationFrame(renderFrame);
+          }
+          requestAnimationFrame(renderFrame);
+        });
+
+        if (audioSource) {
+          try { audioSource.stop(); } catch (e) {}
+        }
+        recorder.stop();
+        await stoppedPromise;
+        if (audioCtx) {
+          try { await audioCtx.close(); } catch (e) {}
+        }
+
+        if (cancelVideoFlag) {
+          resetVideoModalUI();
+          return;
+        }
+
+        activeVideoExt = mimeChoice.ext;
+        activeVideoBlob = new Blob(chunks, { type: mimeChoice.mime || `video/${activeVideoExt}` });
+        activeVideoUrl = URL.createObjectURL(activeVideoBlob);
+
+        videoPreview.src = activeVideoUrl;
+        const safeSlug = tripSlug.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        videoDownloadLink.href = activeVideoUrl;
+        videoDownloadLink.download = `${safeSlug}-memories.${activeVideoExt}`;
+
+        // Enable native video file sharing on iOS/Android when supported
+        const testFile = new File([activeVideoBlob], `${safeSlug}-memories.${activeVideoExt}`, { type: activeVideoBlob.type });
+        if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+          videoShareBtn.hidden = false;
+          videoShareBtn.onclick = async () => {
+            try {
+              await navigator.share({
+                title: `${meta.title} Highlight Video`,
+                files: [testFile]
+              });
+            } catch (e) {}
+          };
+        } else {
+          videoShareBtn.hidden = true;
+        }
+
+        videoRenderingBox.hidden = true;
+        videoResultBox.hidden = false;
+      } catch (err) {
+        if (audioSource) { try { audioSource.stop(); } catch (e) {} }
+        if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+        if (!cancelVideoFlag) {
+          videoError.textContent = err.message || "Could not create video.";
+          videoError.hidden = false;
+          videoRenderingBox.hidden = true;
+          videoOptions.hidden = false;
+          videoFooterActions.hidden = false;
+        }
+      } finally {
+        isRecordingVideo = false;
+      }
+    });
+
+    // -------------------------------------------------------------
+    // 9. Soundtrack Audio Controller (Per-Trip R2 + Cache-Busted)
+    // -------------------------------------------------------------
+    const soundtrackAudio = document.getElementById('soundtrack-audio');
+    const soundtrackBtn = document.getElementById('soundtrack-btn');
+    const soundtrackLabel = document.getElementById('soundtrack-label');
+    const soundtrackBars = document.querySelectorAll('#soundtrack-bars span');
+    let userPausedAudio = false;
+    let loadedAudioUrl = '';
+
+    function loadTripAudio(slug, autoPlayIfAllowed = false) {
+      const nextUrl = resolveSoundtrackForTrip(slug);
+      if (loadedAudioUrl !== nextUrl) {
+        loadedAudioUrl = nextUrl;
+        const wasPlaying = !soundtrackAudio.paused;
+        soundtrackAudio.src = nextUrl;
+        soundtrackAudio.load();
+        if (wasPlaying || autoPlayIfAllowed) {
+          soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
+        }
+      } else if (autoPlayIfAllowed && soundtrackAudio.paused) {
+        soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => {});
+      }
+    }
+
+    soundtrackAudio.addEventListener('error', () => {
+      if (!soundtrackAudio.src.endsWith(DEFAULT_SOUNDTRACK)) {
+        soundtrackAudio.src = DEFAULT_SOUNDTRACK;
+        soundtrackAudio.load();
+      }
+    });
+
+    function updateAudioUI(isPlaying) {
+      if (isPlaying) {
+        if (soundtrackLabel) soundtrackLabel.textContent = "Music: On";
+        soundtrackBtn.classList.add('pill-active');
+        soundtrackBars.forEach((bar) => bar.classList.add('eq-bar-active'));
+      } else {
+        if (soundtrackLabel) soundtrackLabel.textContent = "Music";
+        soundtrackBtn.classList.remove('pill-active');
+        soundtrackBars.forEach((bar) => bar.classList.remove('eq-bar-active'));
+      }
+    }
+
+    function toggleSoundtrack() {
+      if (soundtrackAudio.paused) {
+        userPausedAudio = false;
+        soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => {});
+      } else {
+        userPausedAudio = true;
+        soundtrackAudio.pause();
+        updateAudioUI(false);
+      }
+    }
+
+    soundtrackBtn.addEventListener('click', toggleSoundtrack);
+
+    // -------------------------------------------------------------
+    // 10. Fullscreen Lightbox & Multi-Photo / 3D Carousel Slideshow
+    // -------------------------------------------------------------
     let currentIndex = 0;
     let currentSceneCount = 1;
     let isSlideshow = false;
     let slideshowTimer = null;
     let cinemaIdleTimer = null;
     let activeRequestSeq = 0;
-    let userPausedAudio = false;
+    let isLightboxOpen = false;
+    let lastFocusedCard = null;
 
-    // Varying single-photo & multi-photo slideshow scenes
     const SINGLE_SCENES = [
       { id: 'single-zoom-in', count: 1, effect: 'fx-zoom-in', duration: 5000 },
       { id: 'single-zoom-out', count: 1, effect: 'fx-zoom-out', duration: 5000 },
@@ -1093,23 +2363,19 @@
     }
 
     function pickNextScene() {
-      // Alternate naturally between dramatic single-photo reveals and multi-photo collages/carousels
       const preferMulti = photos.length >= 2 && (slideshowTurnCount % 2 === 1);
       slideshowTurnCount++;
-
       if (preferMulti) {
         const eligibleMulti = MULTI_SCENES.filter((s) => s.count <= photos.length);
         const picked = drawFromBag(eligibleMulti, multiBag, lastMultiId);
         lastMultiId = picked.id;
         return picked;
       }
-
       const picked = drawFromBag(SINGLE_SCENES, singleBag, lastSingleId);
       lastSingleId = picked.id;
       return picked;
     }
 
-    // Lightbox Elements
     const lightboxModal = document.getElementById('lightbox-modal');
     const lbSceneMount = document.getElementById('lb-scene-mount');
     const lbSpinner = document.getElementById('lb-spinner');
@@ -1124,61 +2390,15 @@
     const lbFullscreenBtn = document.getElementById('lb-fullscreen-btn');
     const lbFullscreenIcon = document.getElementById('lb-fullscreen-icon');
 
-    // -------------------------------------------------------------
-    // Populate Gallery Grid
-    // -------------------------------------------------------------
-    photos.forEach((fileName, index) => {
-      // Dynamic R2 Bucket URL
-      const fullUrl = `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(fileName)}`;
-
-      const card = document.createElement('div');
-      card.className = "group relative aspect-square overflow-hidden rounded-lg bg-stone-900 border border-stone-800/80 cursor-pointer shadow hover:border-stone-600 transition focus:outline-none focus:ring-2 focus:ring-amber-400";
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `View ${fileName}`);
-
-      const img = document.createElement('img');
-      img.src = fullUrl;
-      img.alt = fileName;
-      img.className = "w-full h-full object-cover transition duration-300 hover:scale-105 block";
-
-      // Modern Web Guidance: Optimize image priority
-      if (index === 0) {
-        img.setAttribute('fetchpriority', 'high');
-      } else {
-        img.loading = "lazy";
-      }
-
-      card.appendChild(img);
-
-      card.addEventListener('click', () => openLightbox(index));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openLightbox(index);
-        }
-      });
-
-      galleryEl.appendChild(card);
-    });
-
-    // -------------------------------------------------------------
-    // Fullscreen & Cinema Idle Helpers
-    // -------------------------------------------------------------
-    let isLightboxOpen = false;
-    let lastFocusedCard = null;
-
     function getFullscreenElement() {
       return document.fullscreenElement || document.webkitFullscreenElement || null;
     }
 
     function enterFullscreen() {
       if (getFullscreenElement()) return;
-      // Fullscreen the lightbox overlay div directly (works cleanly on Safari, Chrome, Firefox, Edge with zero Top-Layer conflicts)
       const primary = isLightboxOpen ? lightboxModal : document.documentElement;
       const fallback = document.documentElement;
       const reqPrimary = primary.requestFullscreen || primary.webkitRequestFullscreen || primary.msRequestFullscreen;
-
       if (typeof reqPrimary === 'function') {
         try {
           const result = reqPrimary.call(primary);
@@ -1211,11 +2431,8 @@
     }
 
     function toggleFullscreen() {
-      if (getFullscreenElement()) {
-        exitFullscreen();
-      } else {
-        enterFullscreen();
-      }
+      if (getFullscreenElement()) exitFullscreen();
+      else enterFullscreen();
     }
 
     function updateFullscreenIcon() {
@@ -1223,9 +2440,7 @@
       lbFullscreenIcon.innerHTML = isFs
         ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/>`
         : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>`;
-      if (!isFs && !isSlideshow) {
-        lightboxModal.classList.remove('cinema-idle');
-      }
+      if (!isFs && !isSlideshow) lightboxModal.classList.remove('cinema-idle');
     }
 
     function scheduleCinemaIdle() {
@@ -1233,9 +2448,7 @@
       if (cinemaIdleTimer) clearTimeout(cinemaIdleTimer);
       if (isSlideshow && isLightboxOpen) {
         cinemaIdleTimer = setTimeout(() => {
-          if (isSlideshow && isLightboxOpen) {
-            lightboxModal.classList.add('cinema-idle');
-          }
+          if (isSlideshow && isLightboxOpen) lightboxModal.classList.add('cinema-idle');
         }, 1500);
       }
     }
@@ -1255,17 +2468,10 @@
       toggleFullscreen();
     });
 
-    // -------------------------------------------------------------
-    // Lightbox & Multi-Layout Cinematic Scene Engine (Zero Stacking)
-    // -------------------------------------------------------------
     function photoUrlAt(idx) {
       const safeIdx = ((idx % photos.length) + photos.length) % photos.length;
       const fileName = photos[safeIdx];
-      return {
-        index: safeIdx,
-        fileName,
-        url: `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(fileName)}`
-      };
+      return { index: safeIdx, fileName, url: r2PhotoUrl(tripSlug, fileName) };
     }
 
     function preloadAndDecode(url) {
@@ -1273,11 +2479,8 @@
         const img = new Image();
         img.src = url;
         img.onload = () => {
-          if (typeof img.decode === 'function') {
-            img.decode().then(() => resolve(true)).catch(() => resolve(true));
-          } else {
-            resolve(true);
-          }
+          if (typeof img.decode === 'function') img.decode().then(() => resolve(true)).catch(() => resolve(true));
+          else resolve(true);
         };
         img.onerror = () => resolve(false);
       });
@@ -1285,14 +2488,12 @@
 
     function buildSceneDOM(scene, items, direction) {
       const frag = document.createDocumentFragment();
-
       if (scene.count === 1) {
         const item = items[0];
         const wrap = document.createElement('div');
         wrap.className = isSlideshow
           ? "w-full h-full flex items-center justify-center overflow-hidden p-0"
           : "w-full h-full flex items-center justify-center overflow-hidden p-2";
-
         const img = document.createElement('img');
         img.src = item.url;
         img.alt = item.fileName;
@@ -1307,7 +2508,6 @@
       if (scene.id === 'multi-diptych') {
         const grid = document.createElement('div');
         grid.className = "w-full h-full grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 p-3 sm:p-6 items-center justify-items-center";
-
         items.forEach((item, i) => {
           const frame = document.createElement('div');
           frame.className = "w-full h-full max-h-[46dvh] md:max-h-[92dvh] overflow-hidden rounded-lg bg-stone-950 shadow-2xl border border-white/10";
@@ -1318,7 +2518,6 @@
           frame.appendChild(img);
           grid.appendChild(frame);
         });
-
         frag.appendChild(grid);
         return frag;
       }
@@ -1326,13 +2525,11 @@
       if (scene.id === 'multi-carousel') {
         const stage = document.createElement('div');
         stage.className = "scene-carousel-stage w-full h-full flex items-center justify-center gap-2 sm:gap-5 px-3 sm:px-8 py-6";
-
         const slots = [
           { wrap: "hidden sm:block w-[27%] h-[64dvh] overflow-hidden rounded-xl border border-white/10 shadow-2xl", fx: "fx-carousel-left" },
           { wrap: "w-[92%] sm:w-[46%] h-[78dvh] overflow-hidden rounded-xl border border-amber-300/30 shadow-2xl z-10", fx: "fx-carousel-center" },
           { wrap: "hidden sm:block w-[27%] h-[64dvh] overflow-hidden rounded-xl border border-white/10 shadow-2xl", fx: "fx-carousel-right" }
         ];
-
         items.forEach((item, i) => {
           const slot = slots[i] || slots[1];
           const frame = document.createElement('div');
@@ -1344,7 +2541,6 @@
           frame.appendChild(img);
           stage.appendChild(frame);
         });
-
         frag.appendChild(stage);
         return frag;
       }
@@ -1352,13 +2548,7 @@
       if (scene.id === 'multi-triptych') {
         const grid = document.createElement('div');
         grid.className = "w-full h-full grid grid-cols-1 md:grid-cols-12 grid-rows-3 md:grid-rows-2 gap-3 sm:gap-4 p-3 sm:p-6";
-
-        const layoutClasses = [
-          "md:col-span-7 md:row-span-2",
-          "md:col-span-5 md:row-span-1",
-          "md:col-span-5 md:row-span-1"
-        ];
-
+        const layoutClasses = ["md:col-span-7 md:row-span-2", "md:col-span-5 md:row-span-1", "md:col-span-5 md:row-span-1"];
         items.forEach((item, i) => {
           const frame = document.createElement('div');
           frame.className = `${layoutClasses[i]} overflow-hidden rounded-lg bg-stone-950 border border-white/10 shadow-2xl`;
@@ -1370,27 +2560,19 @@
           frame.appendChild(img);
           grid.appendChild(frame);
         });
-
         frag.appendChild(grid);
         return frag;
       }
 
-      // multi-cascade: 3 framed gallery prints floating across darkroom canvas
       const cascade = document.createElement('div');
       cascade.className = "w-full h-full flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 px-4 sm:px-10 py-6";
-      const tilts = [
-        { start: '-8deg', end: '-2.8deg' },
-        { start: '4deg', end: '1.2deg' },
-        { start: '9deg', end: '3.2deg' }
-      ];
-
+      const tilts = [{ start: '-8deg', end: '-2.8deg' }, { start: '4deg', end: '1.2deg' }, { start: '9deg', end: '3.2deg' }];
       items.forEach((item, i) => {
         const card = document.createElement('div');
         card.className = "w-[86%] sm:w-[31%] h-[28dvh] sm:h-[66dvh] p-1.5 sm:p-2 bg-stone-900/95 border border-white/20 rounded-md shadow-2xl overflow-hidden fx-cascade-card";
         card.style.setProperty('--tilt-start', tilts[i].start);
         card.style.setProperty('--tilt-end', tilts[i].end);
         card.style.animationDelay = `${i * 190}ms`;
-
         const img = document.createElement('img');
         img.src = item.url;
         img.alt = item.fileName;
@@ -1398,7 +2580,6 @@
         card.appendChild(img);
         cascade.appendChild(card);
       });
-
       frag.appendChild(cascade);
       return frag;
     }
@@ -1411,9 +2592,7 @@
         document.body.style.overflow = 'hidden';
         document.body.classList.add('lightbox-open');
       }
-      if (options.autoplay) {
-        startSlideshow({ skipInitialDisplay: true });
-      }
+      if (options.autoplay) startSlideshow({ skipInitialDisplay: true });
       displayPhoto(index, options.direction || 'next');
     }
 
@@ -1426,107 +2605,69 @@
       lightboxModal.hidden = true;
       document.body.classList.remove('lightbox-open');
       document.body.style.overflow = 'auto';
-      if (lastFocusedCard && typeof lastFocusedCard.focus === 'function') {
-        lastFocusedCard.focus();
-      }
+      if (lastFocusedCard && typeof lastFocusedCard.focus === 'function') lastFocusedCard.focus();
     }
 
     function displayPhoto(index, direction = 'next') {
       if (photos.length === 0) return;
-
       currentIndex = ((index % photos.length) + photos.length) % photos.length;
 
-      // Pause any pending slideshow advance while loading the next scene
       if (slideshowTimer) clearTimeout(slideshowTimer);
       if (isSlideshow) {
         lbProgressBar.style.transition = 'none';
         lbProgressBar.style.width = '0%';
       }
 
-      const scene = isSlideshow
-        ? pickNextScene()
-        : { id: 'manual-single', count: 1, duration: 0 };
-
+      const scene = isSlideshow ? pickNextScene() : { id: 'manual-single', count: 1, duration: 0 };
       currentSceneCount = scene.count;
 
       const items = [];
-      for (let i = 0; i < scene.count; i++) {
-        items.push(photoUrlAt(currentIndex + i));
-      }
+      for (let i = 0; i < scene.count; i++) items.push(photoUrlAt(currentIndex + i));
 
-      // Immediately clear previous scene so old images NEVER stack behind new ones
       lbSceneMount.replaceChildren();
       lbSpinner.classList.remove('opacity-0');
 
-      // Update counter & filename indicator
       const startNum = String(currentIndex + 1).padStart(2, '0');
       const totalNum = String(photos.length).padStart(2, '0');
       if (scene.count > 1) {
         const endIdx = ((currentIndex + scene.count - 1) % photos.length) + 1;
-        const endNum = String(endIdx).padStart(2, '0');
-        lbCounter.textContent = `${startNum}–${endNum} / ${totalNum}`;
+        lbCounter.textContent = `${startNum}–${String(endIdx).padStart(2, '0')} / ${totalNum}`;
         lbFilename.textContent = `${scene.count} frames`;
       } else {
         lbCounter.textContent = `${startNum} / ${totalNum}`;
         lbFilename.textContent = items[0].fileName;
       }
 
-      // Track request sequence to prevent race conditions during rapid navigation
       const currentSeq = ++activeRequestSeq;
-
-      // Preload & decode every image in this scene before revealing
       Promise.all(items.map((item) => preloadAndDecode(item.url))).then(() => {
-        if (currentSeq !== activeRequestSeq) return; // Stale request
-
+        if (currentSeq !== activeRequestSeq) return;
         lbSpinner.classList.add('opacity-0');
         lbSceneMount.replaceChildren(buildSceneDOM(scene, items, direction));
-
-        if (isSlideshow) {
-          resetSlideshowTimer(scene.duration);
-        }
-
-        // Preload the next 4 upcoming photos so multi-photo montages load instantaneously
+        if (isSlideshow) resetSlideshowTimer(scene.duration);
         for (let offset = scene.count; offset < scene.count + 4; offset++) {
-          const nextItem = photoUrlAt(currentIndex + offset);
           const preload = new Image();
-          preload.src = nextItem.url;
+          preload.src = photoUrlAt(currentIndex + offset).url;
         }
       });
     }
 
     function nextPhoto() {
-      const step = isSlideshow ? currentSceneCount : 1;
-      displayPhoto(currentIndex + step, 'next');
+      displayPhoto(currentIndex + (isSlideshow ? currentSceneCount : 1), 'next');
     }
 
     function prevPhoto() {
       displayPhoto(currentIndex - 1, 'prev');
     }
 
-    // Advance by clicking directly on the photo stage (or reveal chrome briefly in slideshow)
     lbStage.addEventListener('click', (e) => {
       if (e.target.closest('#lb-prev-btn') || e.target.closest('#lb-next-btn')) return;
       scheduleCinemaIdle();
       nextPhoto();
     });
-
-    document.getElementById('lb-next-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      scheduleCinemaIdle();
-      nextPhoto();
-    });
-
-    document.getElementById('lb-prev-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      scheduleCinemaIdle();
-      prevPhoto();
-    });
-
+    document.getElementById('lb-next-btn').addEventListener('click', (e) => { e.stopPropagation(); scheduleCinemaIdle(); nextPhoto(); });
+    document.getElementById('lb-prev-btn').addEventListener('click', (e) => { e.stopPropagation(); scheduleCinemaIdle(); prevPhoto(); });
     document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
 
-    // -------------------------------------------------------------
-    // Slideshow System (True Fullscreen + Multi-Layout + No Arrows)
-    // -------------------------------------------------------------
     function startSlideshow(options = {}) {
       isSlideshow = true;
       slideshowTurnCount = 0;
@@ -1534,19 +2675,12 @@
       lbSlideshowLabel.textContent = "Pause";
       lbSlideshowIcon.innerHTML = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
       lbProgressTrack.classList.remove('opacity-0');
-
-      // Enter true native fullscreen immediately inside the user click gesture
       enterFullscreen();
       scheduleCinemaIdle();
-
-      // Also start the album soundtrack automatically unless user explicitly paused it
       if (!userPausedAudio && soundtrackAudio.paused) {
         soundtrackAudio.play().then(() => updateAudioUI(true)).catch(() => {});
       }
-
-      if (!options.skipInitialDisplay) {
-        displayPhoto(currentIndex, 'next');
-      }
+      if (!options.skipInitialDisplay) displayPhoto(currentIndex, 'next');
     }
 
     function stopSlideshow(options = {}) {
@@ -1562,179 +2696,74 @@
       lbProgressTrack.classList.add('opacity-0');
       lbProgressBar.style.width = '0%';
       lbProgressBar.style.transition = 'none';
-
-      // When pausing from a multi-photo scene while lightbox stays open, return cleanly to single frame view
       if (wasSlideshow && options.restoreSingle !== false && isLightboxOpen) {
         displayPhoto(currentIndex, 'next');
       }
     }
 
     function toggleSlideshow() {
-      if (isSlideshow) {
-        stopSlideshow();
-      } else {
-        if (!isLightboxOpen) {
-          openLightbox(currentIndex, { autoplay: true });
-        } else {
-          startSlideshow();
-        }
-      }
+      if (isSlideshow) stopSlideshow();
+      else if (!isLightboxOpen) openLightbox(currentIndex, { autoplay: true });
+      else startSlideshow();
     }
 
     function resetSlideshowTimer(durationMs = 5200) {
       if (slideshowTimer) clearTimeout(slideshowTimer);
-
       lbProgressBar.style.transition = 'none';
       lbProgressBar.style.width = '0%';
-      void lbProgressBar.offsetWidth; // Force layout reflow
+      void lbProgressBar.offsetWidth;
       lbProgressBar.style.transition = `width ${durationMs}ms linear`;
       lbProgressBar.style.width = '100%';
-
-      slideshowTimer = setTimeout(() => {
-        nextPhoto();
-      }, durationMs);
+      slideshowTimer = setTimeout(() => nextPhoto(), durationMs);
     }
 
-    lbSlideshowToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleSlideshow();
-    });
+    lbSlideshowToggle.addEventListener('click', (e) => { e.stopPropagation(); toggleSlideshow(); });
+    document.getElementById('header-slideshow-btn').addEventListener('click', () => openLightbox(0, { autoplay: true }));
 
-    document.getElementById('header-slideshow-btn').addEventListener('click', () => {
-      // Open <dialog> first so startSlideshow() can fullscreen the dialog directly without grid overlap
-      openLightbox(0, { autoplay: true });
-    });
-
-    // -------------------------------------------------------------
-    // Soundtrack Audio Controller (Per-Trip Cache-Busted R2 Audio)
-    // -------------------------------------------------------------
-    const DEFAULT_SOUNDTRACK = "soundtrack.mp3";
-    const soundtrackAudio = document.getElementById('soundtrack-audio');
-    const soundtrackBtn = document.getElementById('soundtrack-btn');
-    const soundtrackLabel = document.getElementById('soundtrack-label');
-    const soundtrackBars = document.querySelectorAll('#soundtrack-bars span');
-
-    // Resolve soundtrack: tripMeta override -> tripAudio from R2 (with ETag cache-buster) -> default soundtrack.mp3
-    const audioEntry = typeof tripAudio !== 'undefined' ? tripAudio[tripSlug] : null;
-    const resolvedSoundtrackUrl = currentMeta.audio
-      ? currentMeta.audio
-      : audioEntry
-        ? (typeof audioEntry === 'string'
-            ? `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(audioEntry)}`
-            : `${R2_BUCKET_URL}/${encodeURIComponent(tripSlug)}/${encodeURIComponent(audioEntry.file)}?v=${encodeURIComponent(audioEntry.v)}`)
-        : DEFAULT_SOUNDTRACK;
-
-    soundtrackAudio.src = resolvedSoundtrackUrl;
-    soundtrackAudio.load();
-    soundtrackAudio.addEventListener('error', () => {
-      if (!soundtrackAudio.src.endsWith(DEFAULT_SOUNDTRACK)) {
-        soundtrackAudio.src = DEFAULT_SOUNDTRACK;
-        soundtrackAudio.load();
-      }
-    });
-
-    function updateAudioUI(isPlaying) {
-      if (isPlaying) {
-        if (soundtrackLabel) soundtrackLabel.textContent = "Soundtrack: On";
-        soundtrackBtn.classList.add('border-amber-400', 'text-amber-300', 'bg-amber-950/30');
-        soundtrackBars.forEach(bar => bar.classList.add('eq-bar-active'));
-      } else {
-        if (soundtrackLabel) soundtrackLabel.textContent = "Soundtrack";
-        soundtrackBtn.classList.remove('border-amber-400', 'text-amber-300', 'bg-amber-950/30');
-        soundtrackBars.forEach(bar => bar.classList.remove('eq-bar-active'));
-      }
-    }
-
-    function toggleSoundtrack() {
-      if (soundtrackAudio.paused) {
-        userPausedAudio = false;
-        soundtrackAudio.play().then(() => {
-          updateAudioUI(true);
-        }).catch((err) => {
-          console.warn("Audio playback initiated:", err);
-        });
-      } else {
-        userPausedAudio = true;
-        soundtrackAudio.pause();
-        updateAudioUI(false);
-      }
-    }
-
-    soundtrackBtn.addEventListener('click', toggleSoundtrack);
-
-    // Autoplay when page opens (with smart browser policy interaction fallback)
-    function initAutoplaySoundtrack() {
-      const playPromise = soundtrackAudio.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          updateAudioUI(true);
-        }).catch(() => {
-          // Modern browsers restrict unmuted autoplay before interaction
-          const armGestureStart = () => {
-            soundtrackAudio.play().then(() => {
-              updateAudioUI(true);
-            }).catch(() => {});
-            window.removeEventListener('click', armGestureStart);
-            window.removeEventListener('touchstart', armGestureStart);
-            window.removeEventListener('scroll', armGestureStart);
-            window.removeEventListener('keydown', armGestureStart);
-          };
-
-          window.addEventListener('click', armGestureStart, { once: true, passive: true });
-          window.addEventListener('touchstart', armGestureStart, { once: true, passive: true });
-          window.addEventListener('scroll', armGestureStart, { once: true, passive: true });
-          window.addEventListener('keydown', armGestureStart, { once: true, passive: true });
-        });
-      }
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initAutoplaySoundtrack);
-    } else {
-      initAutoplaySoundtrack();
-    }
-
-    // -------------------------------------------------------------
-    // Keyboard Shortcuts & Touch Gestures
-    // -------------------------------------------------------------
     document.addEventListener('keydown', (e) => {
+      if (!uploadModal.hidden && e.key === 'Escape') { closeUploadModal(); return; }
+      if (!videoModal.hidden && e.key === 'Escape') { closeVideoModal(); return; }
       if (isLightboxOpen) {
         scheduleCinemaIdle();
-        if (e.key === 'ArrowRight') {
-          nextPhoto();
-        } else if (e.key === 'ArrowLeft') {
-          prevPhoto();
-        } else if (e.key === ' ') {
-          e.preventDefault();
-          toggleSlideshow();
-        } else if (e.key === 'f' || e.key === 'F') {
-          e.preventDefault();
-          toggleFullscreen();
-        } else if (e.key === 'Escape' && !getFullscreenElement()) {
-          closeLightbox();
-        }
+        if (e.key === 'ArrowRight') nextPhoto();
+        else if (e.key === 'ArrowLeft') prevPhoto();
+        else if (e.key === ' ') { e.preventDefault(); toggleSlideshow(); }
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
+        else if (e.key === 'Escape' && !getFullscreenElement()) closeLightbox();
       }
     });
 
-    // Touch Swipe Support for Mobile
     let touchStartX = 0;
-    let touchEndX = 0;
-
-    lightboxModal.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
+    lightboxModal.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
     lightboxModal.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      const deltaX = touchEndX - touchStartX;
+      const deltaX = e.changedTouches[0].screenX - touchStartX;
       if (Math.abs(deltaX) > 40) {
-        if (deltaX < 0) {
-          nextPhoto();
-        } else {
-          prevPhoto();
-        }
+        if (deltaX < 0) nextPhoto();
+        else prevPhoto();
       }
     }, { passive: true });
+
+    // -------------------------------------------------------------
+    // 11. Initialize App from URL + Sync Live R2 Data
+    // -------------------------------------------------------------
+    function initFromUrl(fromPopstate = false) {
+      const params = new URLSearchParams(window.location.search);
+      const rawTrip = params.get('trip');
+      const viewParam = (params.get('view') || '').toLowerCase();
+      const matched = resolveSlug(rawTrip);
+
+      if (viewParam === 'trips' || (!rawTrip && !matched)) {
+        showView('trips', tripSlug, { skipHistory: fromPopstate, replaceHistory: true });
+      } else if (viewParam === 'album') {
+        showView('album', matched || Object.keys(tripRegistry)[0] || 'Azores PT', { skipHistory: fromPopstate, replaceHistory: true });
+      } else {
+        // Opening ?trip=Morocco lands on the welcoming Trip Entry Card!
+        showView('welcome', matched || Object.keys(tripRegistry)[0] || 'Azores PT', { skipHistory: fromPopstate, replaceHistory: true });
+      }
+    }
+
+    initFromUrl(false);
+    refreshLiveTripsFromWorker();
   </script>
 </body>
 </html>

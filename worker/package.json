@@ -1,0 +1,15 @@
+{
+  "name": "travel-map-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy",
+    "dev": "cf dev",
+    "types": "cf workers types"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.3.0",
+    "vite": "^8.4.5"
+  }
+}
